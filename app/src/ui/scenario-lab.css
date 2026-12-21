@@ -1,0 +1,298 @@
+/* The HUD owns the launcher. Native <dialog> keeps the rest of the game inert. */
+.qy-lab-trigger, .ink-hud .qy-lab-trigger {
+  position: absolute;
+  top: calc(var(--sy, 14px) + var(--d, 136px) + 2.55rem);
+  left: calc(var(--sx, 16px) + var(--d, 136px) * .5);
+  transform: translateX(-50%);
+  min-height: 31px;
+  padding: 3px 9px;
+  border: 1px solid #b3d2c480;
+  background: #122b31de;
+  color: #c6f5df;
+  font: 600 12px/1.4 "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.qy-lab-trigger[data-trial=true] { box-shadow: inset 3px 0 #d6a565 }
+.qy-lab-trigger[hidden], .qy-lab:not([open]) { display: none !important }
+.qy-lab {
+  --gold: #efd39b;
+  --jade: #a6e8cb;
+  --line: #ddc69a47;
+  --ink: #0d2027;
+  --sg: "Songti SC", STSong, "Noto Serif CJK SC", SimSun, serif;
+  --lab-pad: clamp(14px, 2.6vw, 26px);
+  box-sizing: border-box;
+  width: min(838px, calc(100vw - 28px));
+  height: min(566px, calc(100vh - 36px));
+  height: min(566px, calc(100dvh - 36px));
+  /* Center the native dialog inside the safe area; keep eight px of backdrop. */
+  inset: env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
+         env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  max-width: calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+  max-height: calc(100vh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  max-height: calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  margin: auto;
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: radial-gradient(ellipse at 10% 0%, #27504c66, transparent 64%), #10252b;
+  border: 1px solid #dcc28d99;
+  box-shadow: 0 24px 94px #01070abd, 0 0 0 4px #14232bc9;
+  color: #fff5e2;
+  font: 15px/1.65 var(--sg);
+  text-align: left;
+  touch-action: manipulation;
+}
+.qy-lab::backdrop { background: #061722ae; backdrop-filter: blur(5px) }
+.qy-lab * { box-sizing: border-box }
+.qy-lab :is(h2,h3,p) { margin: 0 }
+.qy-lab button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.qy-lab button:focus-visible, .qy-lab-trigger:focus-visible {
+  outline: 2px solid #fff7c6;
+  outline-offset: -3px;
+}
+.qy-lab-head, .qy-lab-foot { display: flex; align-items: center; gap: 14px; padding: 13px var(--lab-pad) }
+.qy-lab-head { border-bottom: 1px solid var(--line) }
+.qy-lab h2 { color: var(--gold); font-size: 23px; font-weight: 600; letter-spacing: .13em }
+.qy-lab h2::before {
+  content: ""; display: inline-block; vertical-align: .06em; width: 5px; height: .75em;
+  margin-right: .55em; background: #bd6149; border-top: 1px solid #fce1b8; border-bottom: 1px solid #fce1b8;
+}
+.qy-lab-caption, .qy-lab-note, .qy-lab-seed {
+  font: 13px/1.65 system-ui, "Microsoft YaHei", sans-serif;
+  color: #c0d1cc;
+}
+.qy-lab .qy-lab-report {
+  margin-left: auto; flex-shrink: 0; padding: 7px 10px; background: #102627a8;
+  border: 1px solid #a2cebb77; color: #c0e4d4; font: 13px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+}
+.qy-lab .qy-lab-close {
+  width: 40px; flex: 0 0 40px; height: 40px; font: 300 28px/1 system-ui,sans-serif;
+  color: var(--gold);
+}
+.qy-lab-realms { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) minmax(0,1.42fr) repeat(4,minmax(0,1fr)); border-bottom: 1px solid var(--line) }
+.qy-lab .qy-lab-realm { position: relative; padding: 10px 0; line-height: 1.5; color: #d1ded6 }
+.qy-lab-realm b { font-size: 17px; font-weight: 600; letter-spacing: .07em }
+.qy-lab-realm small { display: block; font: 12px/1.65 system-ui,"Microsoft YaHei",sans-serif; color: #acc4c1 }
+.qy-lab-realm[aria-checked=true] { background: linear-gradient(transparent,#a0e3c429); color: var(--jade) }
+.qy-lab-realm[aria-checked=true] small { color: #c1e7d7 }
+.qy-lab-realm[aria-checked=true]::after {
+  content: ""; position: absolute; height: 2px; inset: auto 9% -1px;
+  background: linear-gradient(90deg,transparent,var(--jade) 20%,var(--jade) 80%,transparent);
+}
+.qy-lab-body { display: grid; grid-template-columns: 42% minmax(0,1fr); min-height: 0; background: #0c2025 }
+.qy-lab-list, .qy-lab-preview {
+  min-width: 0; min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #69938a #132830;
+}
+.qy-lab-list { padding: 8px 0; border-right: 1px solid var(--line) }
+.qy-lab .qy-lab-item {
+  display: grid; grid-template-columns: 27px minmax(0, 1fr) auto; align-items: center;
+  gap: 10px; width: 100%; padding: 10px var(--lab-pad); min-height: 47px; text-align: left;
+  border-left: 3px solid transparent;
+}
+.qy-lab-item[aria-checked=true] { color: #fff4d5; border-left-color: var(--gold); background: linear-gradient(95deg,#5653438c,#37494480) }
+.qy-lab-seq { font: italic 15px/1.4 Georgia,var(--sg); text-align: center; color: #d3bd91 }
+.qy-lab-title { font-weight: 550; overflow-wrap: anywhere }
+.qy-lab-badge { color: var(--jade); font: 12px/1.55 system-ui,"Microsoft YaHei",sans-serif; white-space: nowrap }
+.qy-lab [data-status=locked] .qy-lab-badge { color: #bccaca }
+.qy-lab [data-status=preview] .qy-lab-badge { color: var(--gold) }
+.qy-lab-preview { background: linear-gradient(140deg,#183336,#12272f) }
+.qy-lab-art {
+  height: clamp(78px, 17vh, 131px);
+  background: linear-gradient(165deg,#527a80,#dec999); color: #f6d28e;
+  overflow: hidden;
+}
+.qy-lab-art svg { width: 100%; height: 100%; display: block }
+.qy-lab[data-realm=炼气] .qy-lab-art { background: linear-gradient(165deg,#293954,#7ca7b0); color: #dfecd6 }
+.qy-lab[data-realm=元婴] .qy-lab-art { background: linear-gradient(165deg,#494961,#b7796a); color: #ffce8d }
+.qy-lab-info { padding: 17px var(--lab-pad) }
+.qy-lab-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 2px .7em; color: #ecd9b7; font-size: 13px }
+.qy-lab-meta .qy-lab-badge { padding: 1px 7px 2px; border: 1px solid currentColor }
+.qy-lab h3 { font-size: clamp(21px,3vw,27px); letter-spacing: .07em; line-height: 1.55; margin: 7px 0 4px }
+.qy-lab p { color: #e0e8df; line-height: 1.8; text-wrap: pretty }
+.qy-lab-seed { display: block; color: #a4c9be; margin-top: 11px }
+.qy-lab-foot { border-top: 1px solid var(--line) }
+.qy-lab-note { margin-right: auto }
+.qy-lab .qy-lab-back, .qy-lab .qy-lab-start {
+  padding: 9px 17px; min-height: 42px; font-weight: 600;
+  letter-spacing: .04em; white-space: nowrap;
+}
+.qy-lab .qy-lab-back { border: 1px solid #b6bfa780; color: #e6e8d3 }
+.qy-lab .qy-lab-start { padding-inline: 24px; color: #112c30; background: #b9e1c8 }
+.qy-lab .qy-lab-start:disabled { color: #b3c3bf; background: #2d4146; cursor: default }
+@media (hover:hover) {
+  .qy-lab button:not([disabled]):hover { background-color: #42635f75 }
+  .qy-lab .qy-lab-start:not([disabled]):hover { background-color: #d6f9d7 }
+}
+@media(max-width:720px) {
+  .qy-lab { --lab-pad: 14px; font-size: 14px }
+  .qy-lab .qy-lab-item { gap: 5px; padding-inline: 9px; grid-template-columns: 26px minmax(0,1fr) auto }
+  .qy-lab-realm b { font-size: 14px; letter-spacing: .03em }
+  .qy-lab .qy-lab-back, .qy-lab .qy-lab-start { padding-inline: 13px }
+  .qy-lab-head,.qy-lab-foot { gap: 8px }
+}
+@media(max-width:555px) {
+  .qy-lab { width: calc(100vw - 16px); height: min(790px, calc(100dvh - 20px)) }
+  .qy-lab-body { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,41%) minmax(0,1fr) }
+  .qy-lab-list { padding-block: 2px; border-right: 0; border-bottom: 1px solid var(--line) }
+  .qy-lab .qy-lab-item { padding-inline: 14px; min-height: 39px; padding-block: 6px; gap: 12px }
+  .qy-lab-realms { grid-template-columns: repeat(8,minmax(44px,1fr)); overflow-x:auto }
+  .qy-lab-realm b { font-size: 13px; letter-spacing: 0 }
+  .qy-lab-realm small { font-size: 11px }
+  .qy-lab-art { height: clamp(52px, 10.4dvh, 94px) }
+  .qy-lab h2 { font-size: 18px; letter-spacing: .06em }
+  .qy-lab-head { padding-block: 6px }
+  .qy-lab-caption { font-size: 11px }
+  .qy-lab .qy-lab-close { width: 36px; height: 36px; flex-basis: 36px }
+  .qy-lab-info { padding-block: 10px }
+  .qy-lab-seed { font-size: 12px; margin-top: 6px }
+  .qy-lab h3 { margin-block: 3px; font-size: 19px }
+  .qy-lab p { line-height: 1.6 }
+  .qy-lab-foot { flex-wrap: wrap; justify-content: end; padding-block: 9px }
+  .qy-lab-note { width: 100%; font-size: 12px }
+  .qy-lab .qy-lab-back, .qy-lab .qy-lab-start { min-height: 39px; padding-block: 7px; flex: 1 0 auto }
+}
+@media(max-height:610px) {
+  .qy-lab { height: calc(100dvh - 16px) }
+  .qy-lab-art { display: none }
+  .qy-lab-head, .qy-lab-foot { padding-block: 5px }
+  .qy-lab h2 { font-size: 18px }
+  .qy-lab .qy-lab-close { height: 32px }
+  .qy-lab .qy-lab-realm { padding-block: 4px }
+  .qy-lab .qy-lab-item { min-height: 40px; padding-block: 6px }
+  .qy-lab-info { padding-block: 9px }
+  .qy-lab h3 { font-size: 19px; margin-block: 3px }
+  .qy-lab p { font-size: 14px; line-height: 1.55 }
+  .qy-lab-seed { font-size: 12px; margin-top: 5px }
+  .qy-lab .qy-lab-back, .qy-lab .qy-lab-start { min-height: 36px; padding-block: 5px }
+}
+@media(max-width:555px) and (max-height:470px) {
+  .qy-lab-body { grid-template-columns: 42% minmax(0,1fr); grid-template-rows: minmax(0,1fr) }
+  .qy-lab-list { border-right: 1px solid var(--line); border-bottom: 0 }
+  .qy-lab .qy-lab-item { grid-template-columns: 1fr; gap: 1px; padding-inline: 6px }
+  .qy-lab-seq, .qy-lab-note { display: none }
+  .qy-lab-meta, .qy-lab p { font-size: 12px }
+  .qy-lab .qy-lab-start, .qy-lab .qy-lab-back { flex-grow: 0 }
+}
+
+@media(max-width:635px){
+  .qy-lab-caption { display:none }
+  .qy-lab .qy-lab-report { font-size:12px; padding-inline:7px }
+}
+@media(max-width:360px){
+  .qy-lab-head { padding-inline:8px; gap:5px }
+  .qy-lab .qy-lab-report { font-size:11px; padding-inline:5px }
+  .qy-lab h2 { font-size:16px; letter-spacing:0 }
+}
+
+.qy-lab-source{color:#d2e3dd;border-top:1px solid #b59c6548;padding:.58em 0 0;font-size:.83em}
+.qy-lab-source summary{cursor:pointer;color:#f3d59e}
+.qy-lab-source ul{padding-left:1.2em;display:grid;gap:.38em}
+.qy-lab-source a{color:#d2f3dc;text-underline-offset:.23em}
+.qy-lab-source small{display:block;color:#c9cbc1;line-height:1.5}
+
+.qy-lab-searchbar{
+  display:flex;align-items:center;gap:.7em;padding:6px var(--lab-pad);border-bottom:1px solid var(--line);
+  font:13px/1.4 system-ui,"Microsoft YaHei",sans-serif;color:#d6e7db
+}
+.qy-lab-search-label{flex:none}
+.qy-lab-search{
+  width:100%;min-width:0;min-height:32px;background:#0c2026;color:#fff5e2;border:1px solid #abcdb184;
+  padding:5px 9px;border-radius:3px;font:inherit;appearance:none;outline:none
+}
+.qy-lab-search:focus-visible{border-color:#ffeab6;outline:1px solid #ffeab6}
+.qy-lab-search::placeholder{color:#aac0b9}
+.qy-lab-count{flex:none;font-size:12px;color:var(--jade)}
+.qy-lab-search-empty{padding:14px var(--lab-pad)}
+@media(max-height:470px){.qy-lab-searchbar{padding-block:3px}.qy-lab-search{min-height:29px}}
+
+@media(max-width:555px) and (min-height:471px){
+ .qy-lab[data-search-sparse=true] .qy-lab-body{grid-template-rows:auto minmax(0,1fr)}
+ .qy-lab[data-search-sparse=true] .qy-lab-list{max-height:94px}
+}
+
+.qy-lab-realms[data-realm-count="9"]{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.40fr) repeat(5,minmax(0,1fr))}
+@media(max-width:560px){
+ .qy-lab-realms[data-realm-count="9"]{grid-template-columns:repeat(5,minmax(44px,1fr));overflow:visible}
+ .qy-lab-realms[data-realm-count="9"] .qy-lab-realm{min-height:44px;padding:2px 0}
+ .qy-lab-realms[data-realm-count="9"] .qy-lab-realm small{display:none}
+}
+
+.qy-lab button.qy-lab-native-click{touch-action:manipulation}
+
+/* Choosing a rehearsal is separate from starting it. Keep the input and count
+   full-row on phones; all three shortcuts are separate 44px targets. */
+.qy-lab-searchfield,.qy-lab-quick{display:flex;align-items:center;gap:7px}
+.qy-lab-searchfield{min-width:0;flex:1}
+.qy-lab .qy-lab-preset{
+ min-width:44px;min-height:44px;padding:0 8px;white-space:nowrap;
+ color:#ccebdc;background:#183b3b;border:1px solid #74a99c73;border-radius:3px
+}
+.qy-lab .qy-lab-preset[aria-pressed=true]{color:#fff0bb;background:#2c504a;border-color:#d3be84}
+@media(max-width:720px){.qy-lab-quick{gap:4px}.qy-lab .qy-lab-preset{padding-inline:5px;font-size:12px}}
+@media(max-width:555px) and (min-height:471px),(max-width:479px){
+ .qy-lab-searchbar{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ .qy-lab-preset{flex:1}
+}
+@media(max-width:560px){
+ .qy-lab-realms[data-realm-count="9"]{grid-template-columns:repeat(3,minmax(44px,1fr)) minmax(78px,1.42fr) minmax(44px,1fr)}
+}
+@media(min-width:480px) and (max-width:720px) and (max-height:470px){
+ .qy-lab-realms[data-realm-count="9"]{grid-template-columns:repeat(3,minmax(44px,1fr)) minmax(85px,1.5fr) repeat(5,minmax(44px,1fr))}
+ .qy-lab-realms[data-realm-count="9"] .qy-lab-realm{min-height:44px;padding-block:0}
+ .qy-lab-realms[data-realm-count="9"] .qy-lab-realm small{display:none}
+ .qy-lab-foot{flex-wrap:nowrap}
+ .qy-lab-note{display:block;width:auto;font-size:11px}
+}
+
+/* Keep the actual controls, rather than the decorative art, above the fold. */
+.qy-lab[data-practice-guide] .qy-lab-art { display: none }
+.qy-lab-guide {
+  margin: 8px 0 11px;
+  padding: 8px 10px;
+  border-left: 2px solid #9dc9b1;
+  background: #0e2027;
+  color: #f0e7d2;
+  font: 13px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+}
+.qy-lab-guide b { color: #b9e1c8 }
+.qy-lab-guide ol { margin: 5px 0 0; padding-inline-start: 21px }
+.qy-lab-guide li + li { margin-top: 4px }
+.qy-lab-guide kbd {
+  margin-inline-end: 7px;
+  display: inline-block;
+  min-width: 20px;
+  text-align: center;
+  border: 1px solid #88ad9e;
+  border-radius: 3px;
+  color: #f9ecd3;
+  font-size: .92em;
+}
+
+/* Portrait touch targets: keep the title on one row and the footer reachable.
+   Leave the compact landscape layout and desktop controls unchanged. */
+@media (pointer: coarse) and (max-width: 555px) and (min-height: 600px) {
+  .qy-lab-trigger, .ink-hud .qy-lab-trigger,
+  .qy-lab .qy-lab-item, .qy-lab .qy-lab-start,
+  .qy-lab .qy-lab-back, .qy-lab .qy-lab-report { min-height: 44px }
+  .qy-lab .qy-lab-close { width: 44px; height: 44px; flex-basis: 44px }
+  .qy-lab-head { padding-block: 2px }
+}

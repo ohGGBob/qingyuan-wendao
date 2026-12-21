@@ -1,0 +1,697 @@
+:root{color-scheme:dark;background:#152938}
+html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0}
+#game{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}
+.ink-hud{
+  --jade:#acffdc;--gold:#ffe0a2;--paper:#fff3d9;--ink:#112830;
+  --song:"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;
+  --d:clamp(110px,18vmin,194px);--r:clamp(43px,6.45vmin,75px);--sx:clamp(15px,2.7vw,62px);--sy:clamp(14px,3.7vh,50px);
+  position:fixed;inset:0;z-index:10;isolation:isolate;pointer-events:none;
+  color:var(--paper);font:600 clamp(13px,1.55vmin,18px)/1.45 var(--song);
+  -webkit-user-select:none;user-select:none;text-shadow:0 1px 3px #071822,0 0 5px #152133d9;font-variant-numeric:tabular-nums
+}
+.ink-hud[hidden],.ink-hud [hidden]{display:none!important}
+.ink-safe{position:absolute;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.ink-hud *{box-sizing:border-box}
+.ink-hud button{
+  font:inherit;color:inherit;background:none;border:0;padding:0;pointer-events:auto;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:center;text-shadow:inherit
+}
+.ink-hud button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.ink-hud svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ink-hud kbd{
+  display:inline-grid;place-items:center;min-width:1.43em;height:1.43em;
+  border-radius:4px;color:#f9e6bb;border:1px solid #ffe5a791;
+  font:600 max(10px,.82em)/1 Georgia,serif;background:linear-gradient(135deg,#2c4344,#141f30);
+  box-shadow:0 1px 4px #10242d90;text-shadow:none
+}
+
+/* The map face, compass and north rose share one screen-space origin. */
+.ink-map{position:absolute;top:var(--sy);left:var(--sx);width:var(--d);height:var(--d);color:var(--gold);filter:drop-shadow(0 3px 5px #0a23299e);border-radius:50%}
+.ink-map canvas{position:absolute;width:94%;height:94%;top:3%;left:3%;opacity:.91;border-radius:50%;pointer-events:none}
+.ink-map svg{position:absolute;inset:0;color:var(--gold)}
+.ink-map .ink-north{position:absolute;left:50%;top:6.3%;transform:translate(-50%,-50%);font-size:.76em;color:#fff1c3}
+.ink-map kbd{position:absolute;right:10%;bottom:8%}
+.ink-legend{display:none}
+.ink-expanded{pointer-events:auto;touch-action:none;background:#081920ce;backdrop-filter:blur(5px)}
+.ink-expanded .ink-safe>*:not(.ink-legend,.ink-map){display:none}
+.ink-expanded .ink-map{--d:min(72vh,90vw,860px);top:42%;left:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 9px 31px #01081375)}
+.ink-expanded .ink-map .ink-north{font-size:clamp(13px,2.1vmin,22px)}
+.ink-expanded .ink-map canvas{opacity:1}
+.ink-expanded .ink-map kbd{display:none}
+.ink-expanded .ink-legend{
+  display:flex;position:absolute;top:80%;left:50%;transform:translateX(-50%);
+  pointer-events:auto;max-width:96%;width:max-content;gap:.55em 1.16em;align-items:center;
+  justify-content:center;flex-wrap:wrap;font-weight:500;color:#fff0cb;letter-spacing:.09em
+}
+.ink-legend span{display:flex;align-items:center;gap:.5em;white-space:nowrap}
+.ink-legend canvas{width:1.18em;height:1.18em;filter:drop-shadow(0 1px 2px #041114);pointer-events:none}
+.ink-inventory,.ink-finish{width:100%;justify-content:center}
+.ink-finish{font-size:.9em;color:#e3d0a7;opacity:.86}
+.ink-unsealed{display:flex!important;align-items:center}
+.ink-unsealed:after{content:'';display:inline-block;height:1em;width:1px;background:#e0bb7880;margin-left:.6em}
+
+.ink-utility{position:absolute;right:var(--sx);top:var(--sy);display:flex;align-items:center;gap:1.35em}
+.ink-face{position:relative;width:clamp(37px,5.2vmin,57px);height:clamp(37px,5.2vmin,57px);filter:drop-shadow(0 2px 4px #0e182355)}
+.ink-face kbd{position:absolute;right:-.37em;bottom:-.22em}
+.ink-face span{position:absolute;font-size:.86em;width:4em;top:calc(100% + .35em);left:50%;transform:translateX(-50%);letter-spacing:.13em}
+.ink-photo{font-size:.95em;opacity:.93;display:flex;align-items:center;gap:.37em;letter-spacing:.12em}
+
+/* One fine brush of vermilion and one of jade; light and dark outlines work against water or rock. */
+.ink-body{
+  --bar:clamp(4px,.56vmin,7px);position:absolute;bottom:var(--sy);left:50%;
+  transform:translateX(-50%);width:clamp(240px,25vw,495px);height:calc(var(--bar)*2 + .4em);
+  display:flex;flex-direction:column;justify-content:space-between;isolation:isolate
+}
+.ink-body:before,.ink-threat:before,.ink-strip:before,.ink-note:before,.ink-small:before,.ink-utility:before {
+  content:'';position:absolute;inset:-68% -15%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse closest-side,#0917239e,transparent)
+}
+.ink-utility,.ink-strip,.ink-note,.ink-small,.ink-threat{isolation:isolate}
+.ink-body:before{inset:-300% -22% -130%}
+.ink-HP-num,.ink-MP-num{position:absolute;bottom:calc(100% + .55em);font-size:clamp(11px,1.39vmin,16px);line-height:1.25;letter-spacing:.04em;white-space:nowrap}
+.ink-HP-num{left:.7em;color:#fff1de}.ink-MP-num{right:.7em;color:#d7fff5}
+.ink-body>svg{position:absolute;left:50%;top:0;width:1.42em;height:1.42em;transform:translate(-50%,-121%);filter:drop-shadow(0 1px 4px #17303e);color:#ffe0a4}
+.ink-body>svg path:first-child{fill:#132833da}
+.ink-hp,.ink-qi,.ink-flesh,.ink-break{position:relative;display:block;height:var(--bar);background:#122032d6;clip-path:polygon(0 50%,1.6% 0,98.4% 0,100% 50%,98.4% 100%,1.6% 100%)}
+.ink-qi{margin:0 1.6%;height:calc(var(--bar) * .85)}
+.ink-hp i,.ink-qi i,.ink-flesh i,.ink-break i,.ink-signal{display:block;height:100%;width:100%;transform-origin:left center;background:linear-gradient(90deg,#b5372d,#ff9772);box-shadow:inset 0 1px #fff6da7d,inset 0 -1px #1b222526}
+.ink-qi i{background:linear-gradient(90deg,#519eb3,#9bffdc)}
+.ink-wounded .ink-HP-num{color:#ff9a80}
+.ink-wounded .ink-hp i{background:#ff6951}
+
+/* The arc lives just outside the character's right shoulder. */
+.ink-breath{position:absolute;top:54%;left:52%;width:clamp(79px,13vh,177px);aspect-ratio:1;transform:translateY(-50%);opacity:0;transition:opacity .65s ease .42s;color:#86ffcd;filter:drop-shadow(0 0 3px #102b35ad)}
+.ink-breath.ink-spent{opacity:1;transition:opacity .13s}
+.ink-breath.ink-tired{color:#ff674c;animation:ink-pulse .62s ease-in-out infinite alternate}
+@keyframes ink-pulse{to{opacity:.48;filter:drop-shadow(0 0 4px #ff614f)}}
+.ink-threat{position:absolute;left:50%;transform:translateX(-50%);top:var(--sy);width:min(33vw,580px);display:grid;gap:4px;text-align:center}
+.ink-threat:before{inset:-90% -20%}
+.ink-enemy{font-size:1.1em;letter-spacing:.18em}
+.ink-flesh{--bar:6px}
+.ink-break{--bar:3px;margin-inline:4%}
+.ink-break i{background:linear-gradient(90deg,#c48841,#ffdfa1)}
+.ink-signal{height:2px;background:#ffb45d;box-shadow:0 0 7px #f25231;opacity:0}
+.ink-warning .ink-signal{opacity:1}
+.ink-warning .ink-enemy{color:#ffdf9d}
+
+.ink-note{position:absolute;left:50%;top:20%;max-width:min(86%,660px);width:max-content;opacity:0;transform:translate(-50%,8px);color:#fff1c7;padding:.43em 2em;
+  background:linear-gradient(90deg,transparent,#1026329e 17%,#1026329e 83%,transparent);transition:opacity .23s,transform .23s;letter-spacing:.10em;text-align:center;overflow-wrap:anywhere}
+.ink-note.ink-on{opacity:1;transform:translate(-50%,0)}
+/* Simulation-timed sword ward receipt. Never claims the shared Q/F/V cue. */
+.ink-ward-contact{
+  position:absolute;left:max(var(--sx),calc(50% - 25em));top:48%;width:max-content;
+  padding:.32em 1.6em .32em .7em;letter-spacing:.04em;color:var(--jade);border-left:2px solid;
+  background:linear-gradient(90deg,#102531ef,#183239cd 82%,transparent);pointer-events:none
+}
+.ink-ward-contact.ink-exposed{color:#ffb292}
+@media (max-aspect-ratio:1/1){.ink-ward-contact{top:34%;font-size:12px}}
+.ink-interact{position:absolute;bottom:22%;left:56%;display:flex;align-items:center;gap:.62em;max-width:40vw;text-align:left!important;padding:.58em 2.15em .58em .75em!important;
+  border-left:2px solid #ffe6ac!important;background:linear-gradient(90deg,#16252ce6,#1b333a9c 73%,transparent)!important;letter-spacing:.07em}
+.ink-interact kbd{width:1.66em;height:1.66em;font-size:1em}
+
+/* Each emblem is a custom vector line drawing; the ring measures real time remaining. */
+.ink-strip{position:absolute;right:var(--sx);bottom:calc(var(--sy) + 1.5em);display:flex;align-items:center;gap:calc(.26 * var(--r))}
+.ink-rune{--t:#abffe0;display:grid;place-items:center;position:relative;width:var(--r);height:var(--r);border-radius:50%;color:var(--t)!important;filter:drop-shadow(0 3px 4px #0c172561);transition:transform .12s}
+.ink-rune[data-rune=Q]{--t:#ffd892}
+.ink-rune[data-rune=F]{--t:#fff1c1}
+.ink-rune[data-rune=R]{--t:#8ff0b6}
+.ink-rune .ink-well{fill:#102631c4;stroke:#b2c5bc;stroke-opacity:.5}
+.ink-rune .ink-time{stroke:var(--t);stroke-width:1.45}
+.ink-rune .ink-glyph{filter:drop-shadow(0 0 2px #8ce8d177)}
+.ink-rune.ink-charged .ink-well{fill:#305047da;stroke-width:3.7;stroke:#ffde8b;stroke-opacity:.47}
+.ink-rune.ink-charged .ink-glyph{filter:drop-shadow(0 0 4px #ffcc68)}
+.ink-rune.ink-active .ink-well{fill:#457960dc}
+.ink-rune.ink-used .ink-glyph{opacity:.20}
+.ink-rune .ink-cd{position:absolute;color:#fff6db;font:600 clamp(13px,1.8vmin,21px)/1.1 Georgia,serif}
+.ink-rune kbd{position:absolute;bottom:-.2em;right:-.21em}
+.ink-rune small{position:absolute;top:calc(100% + .34em);left:50%;width:4em;transform:translateX(-50%);font-size:clamp(11px,1.39vmin,16px);color:#fff3da;letter-spacing:.17em}
+.ink-small{display:none}
+@media(hover:hover){.ink-hud button:hover{filter:brightness(1.22) drop-shadow(0 1px 5px #18383b88)}.ink-rune:hover{transform:translateY(-3px)}}
+.ink-rune:active{transform:scale(.92)}
+@media(pointer:coarse){
+  .ink-small{position:absolute;bottom:calc(var(--sy) + var(--r) + 2.6em);right:var(--sx);display:flex;gap:.73em}
+  .ink-small button{width:44px;height:44px;background:#172b32af;border-radius:50%;border:1px solid #ffe4a798}
+  .ink-photo,.ink-map kbd,.ink-face kbd{display:none}
+}
+@media(max-width:930px){
+  .ink-hud{--r:clamp(42px,6.2vmin,54px);--sx:16px;--sy:17px}
+  .ink-body{left:var(--sx);transform:none;width:min(36vw,275px)}
+  .ink-threat{width:39vw}
+}
+@media(max-height:560px){
+  .ink-hud{--d:clamp(84px,22vmin,110px);--r:40px;--sx:14px;--sy:12px}
+  .ink-face{width:33px;height:33px}
+  .ink-body{left:var(--sx);transform:none;width:min(42vw,250px)}
+  .ink-interact{bottom:27%;left:43%;max-width:31vw}
+  .ink-strip{gap:8px}
+  .ink-small{bottom:calc(var(--sy) + var(--r) + 2.2em)}
+  .ink-small button{width:44px;height:44px}
+  .ink-expanded .ink-map{--d:min(89vh,60vw);left:34%;top:50%}
+  .ink-expanded .ink-legend{left:auto;top:50%;right:3%;transform:translateY(-50%);max-width:30%;gap:.68em .89em;font-size:12px}
+  .ink-expanded .ink-unsealed{width:100%;justify-content:center}
+  .ink-unsealed:after{display:none}
+  .ink-inventory{white-space:normal!important;text-align:center}
+}
+@media(max-width:610px) and (min-height:460px), (max-aspect-ratio:3/4){
+  .ink-hud{--d:clamp(86px,24vw,126px);--r:clamp(41px,12.8vw,63px);--sx:13px;--sy:14px}
+  .ink-body{width:min(76vw,310px);left:50%;transform:translateX(-50%)}
+  .ink-strip{bottom:calc(var(--sy) + 5.3em)}
+  .ink-small{bottom:calc(var(--sy) + var(--r) + 6.16em)}
+  .ink-utility{flex-direction:column;gap:2.1em}
+  .ink-threat{width:42vw}
+  .ink-interact{left:50%;transform:translateX(-50%);bottom:max(31%,205px);max-width:85vw;white-space:nowrap}
+  .ink-note{max-width:88vw;top:24%}
+  .ink-expanded .ink-map{--d:min(62vh,96vw);top:39%;left:50%}
+  .ink-expanded .ink-legend{left:50%;right:auto;top:74%;transform:translateX(-50%);max-width:90%;gap:.65em 1.1em;font-size:12px}
+}
+@media(max-width:540px) and (max-height:459px){
+  .ink-hud{--sx:9px;--sy:9px;--r:34px;--d:81px}
+  .ink-strip{gap:4px}.ink-body{width:45vw}
+  .ink-body>svg,.ink-photo{display:none}
+  .ink-HP-num,.ink-MP-num{font-size:10px;letter-spacing:0}
+}
+@media(max-height:670px) and (max-aspect-ratio:1/1) {
+  .ink-interact{bottom:auto;top:max(20%,111px);white-space:normal}
+  .ink-note{top:max(29%,154px);font-size:12px}
+}
+@media(max-height:460px) and (min-aspect-ratio:1/1){
+  .ink-interact{bottom:23%;left:auto;right:54%;max-width:43vw;transform:none}
+}
+@media(max-width:365px) {
+  .ink-threat{left:54%;width:40vw}
+  .ink-enemy{font-size:12px;letter-spacing:.12em}
+}
+@media(prefers-reduced-motion:reduce){
+  .ink-hud *{transition:none!important;animation:none!important}
+  .ink-tired{color:#ff6443!important}
+}
+
+
+/* Dialogue and journal stay out of the field of view until solicited. */
+.qy-story[hidden],.qy-journal-key[hidden]{display:none!important}
+.ink-hud .qy-journal-key{position:absolute;top:calc(var(--sy) + var(--d) + .32rem);left:calc(var(--sx) + var(--d)*.5);transform:translateX(-50%);min-height:30px;padding:.12rem .55rem;border:1px solid #e9cf9c67;background:#14232bc9;color:#f3d5a1;font:600 11px/1.4 "Songti SC",SimSun,serif;letter-spacing:.10em;white-space:nowrap;cursor:pointer}
+.qy-story{position:fixed;z-index:96;left:50%;bottom:max(5vh,env(safe-area-inset-bottom));width:min(700px,calc(100vw - 34px));box-sizing:border-box;transform:translateX(-50%);background:linear-gradient(118deg,#142733f8,#1f3242fa 58%,#362a34fa);padding:20px clamp(18px,4vw,38px);color:#fbf0dd;border:1px solid #e9cf9c92;box-shadow:0 18px 64px #111c25a0;font:15px/1.75 "Songti SC",SimSun,serif}
+@media(min-width:900px){.qy-story.qy-white-wax{left:auto;right:clamp(20px,6vw,88px);width:min(434px,34vw);transform:none}.qy-story.qy-white-wax.candle-fire-shot{left:clamp(20px,6vw,88px);right:auto}}
+.qy-story.journal{top:50%;bottom:auto;transform:translate(-50%,-50%);max-height:87dvh;overflow:auto}
+/* During a dialogue the next action belongs to the words on screen.
+   The world prompt returns automatically as soon as the panel closes. */
+body:has(>.qy-story:not([hidden])) .ink-interact{display:none!important}
+.qy-story small{color:#edc98b;letter-spacing:.18em}.qy-story h2{margin:.12rem 0 .55rem;font-size:1.65rem;letter-spacing:.13em}.qy-story p{margin:.25rem 0 1rem}.qy-story li{margin:.35rem 0}.qy-story-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.qy-story-actions button{min-height:36px;background:#192e38;color:#f6ddb2;border:1px solid #ac9676;padding:.25rem .65rem;cursor:pointer;font:inherit}.qy-story-actions button:hover,.qy-story-actions button:focus-visible,.qy-journal-key:focus-visible{background:#3c5260;outline:1px solid #ffdfa1;outline-offset:2px}
+@media(max-height:560px),(max-width:620px){
+  /* These controls are inactive during a conversation. Don't leave half
+     a touch target or a cut-off health bar peeking around its edges. */
+  body:has(>.qy-story:not([hidden],.journal)) :is(.ink-small,.ink-body,.ink-strip,.ink-breath){display:none!important}
+  .qy-story:not(.journal){
+    --dialog-bottom:max(10px,env(safe-area-inset-bottom,0px));
+    bottom:var(--dialog-bottom);width:min(700px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+    display:grid;grid-template-columns:fit-content(60%) minmax(0,1fr);align-items:baseline;
+    gap:6px 12px;max-height:min(40dvh,calc(45dvh - var(--dialog-bottom)));overflow:auto;
+    padding:14px 16px;overscroll-behavior:contain;touch-action:pan-y;line-height:1.52;
+  }
+  .qy-story:not(.journal) h2{grid-area:1/1;margin:0;font-size:21px;line-height:1.32;letter-spacing:.075em}
+  .qy-story:not(.journal) small{grid-area:1/2;font-size:12px;letter-spacing:.09em}
+  .qy-story:not(.journal) p,.qy-story:not(.journal) .qy-story-actions{grid-column:1/-1;margin:0}
+  .qy-story:not(.journal) .qy-story-actions button{min-height:42px;min-width:64px;padding:.24em 1em;touch-action:manipulation}
+}
+@media(max-height:560px){
+  .qy-story:not(.journal){padding:8px 15px;gap:4px 11px;font-size:14px;line-height:1.42}
+  .qy-story:not(.journal) h2{font-size:18px}
+}
+.qy-canon .ink-strip,.qy-canon .ink-MP-num,.qy-canon .ink-qi,.qy-canon .ink-small [data-cmd=lock],.qy-canon .ink-small [data-cmd=dash],.qy-canon .ink-small [data-cmd=attack]{display:none}
+.qy-canon-status{position:absolute;left:50%;top:var(--sy);transform:translateX(-50%);max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.35em .64em;color:#ffe4b7;background:#15272bc2;border:1px solid #e8ce7860;font:500 clamp(10px,1.7vmin,15px)/1.5 "Songti SC",SimSun,serif}
+.ink-hud.ink-expanded .ink-safe>.qy-world-tab:not([hidden]),.ink-hud.ink-expanded .ink-safe>.qy-world-atlas:not([hidden]){display:block}
+.ink-hud.ink-world-open .ink-map,.ink-hud.ink-world-open .ink-legend{visibility:hidden}
+.qy-world-tab{position:absolute;top:var(--sy);right:var(--sx);z-index:3;background:#12282bee!important;border:1px solid #d4c28f9d!important;padding:.34em .7em!important}
+.qy-world-atlas{position:absolute;inset:12% auto auto 50%;z-index:2;transform:translateX(-50%);width:min(860px,94vw);max-height:82vh;overflow:auto;background:linear-gradient(125deg,#14272e,#1f3541);color:#f9ecd3;border:1px solid #d9bd8a9d;padding:clamp(12px,2vw,22px);pointer-events:auto}
+.qy-world-atlas header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.qy-world-atlas h2,.qy-world-atlas h3{margin:.14em 0 .31em}.qy-world-atlas small{color:#ddc494;letter-spacing:.09em}
+.qy-world-atlas nav{display:flex;gap:.7rem;margin:.5rem 0;flex-wrap:wrap}.qy-world-atlas nav button{padding:.25em .6em;border:1px solid #ddc49477}.qy-world-atlas button[aria-pressed=true]{background:#524e3e}
+.qy-world-grid{display:grid;grid-template-columns:3fr 2fr;gap:1rem}.qy-world-sketch{position:relative;min-height:190px;background:#172e3c;border:1px solid #6d8a858b;overflow:hidden}
+.qy-world-sketch svg{position:absolute;inset:0;width:100%;height:100%}.qy-world-pin{position:absolute;transform:translate(-50%,-50%);background:#142729dd!important;padding:.17em .32em!important;border:1px solid #dfc08082!important;color:#f5deb0!important;white-space:nowrap;font-size:clamp(9px,1.65vmin,14px)!important}.qy-world-pin[aria-pressed=true]{border-color:#ffe2ac!important;background:#5b4b32!important}
+.qy-world-details{border-left:1px solid #d9bd8a62;padding:.25rem .65rem}.qy-world-details p{line-height:1.45}
+@media(max-width:600px){.qy-world-grid{grid-template-columns:1fr;gap:.6rem}.qy-world-details{border:0;padding:0}.qy-world-atlas{top:14%;padding:12px}.qy-world-sketch{min-height:180px}}
+.qy-arena .ink-rune[data-rune=R]{display:none}
+.qy-trial-banner{position:absolute;left:50%;top:calc(var(--sy) + 2.5em);transform:translateX(-50%);margin:0;padding:.33em .55em;border:1px solid #d2ac6e80;background:#132332dc;color:#f7d4a1;white-space:nowrap;font-size:clamp(10px,1.8vmin,15px)}
+.ink-expanded .qy-trial-banner,
+.qy-splitting-trial .ink-hud:has(.ink-threat:not([hidden])) .qy-trial-banner{display:none}
+.qy-splitting-trial .ink-enemy{letter-spacing:.07em;font-size:clamp(11px,2.9vw,1.1em)}
+
+.qy-arena-core .ink-rune[data-rune=F]{display:none}
+
+@media(pointer:coarse){.qy-canon.qy-steps-unlocked .ink-small [data-cmd=dash]{display:inline-block}}
+.qy-canon.qy-fire-unlocked .ink-strip,.qy-canon.qy-wind-unlocked .ink-strip{display:flex}
+.qy-canon .ink-strip [data-rune]{display:none}
+.qy-canon.qy-fire-unlocked .ink-strip [data-rune=Q],.qy-canon.qy-wind-unlocked .ink-strip [data-rune=E]{display:grid}
+
+/* A single short blackout separates independently walkable regions. */
+.qy-crossing::after{content:'';position:fixed;inset:0;z-index:140;background:#101d20;pointer-events:auto;animation:qy-cross .42s ease-out both}
+@keyframes qy-cross{from{opacity:0}to{opacity:1}}
+
+.ink-district .ink-legend span:has(canvas:not([data-pin="story"])),
+.ink-district .ink-legend .ink-inventory{display:none!important}
+
+/* Clear the entire lower center for the seated silhouette, even with HUD on. */
+.qy-story.qy-breath-panel:not(.journal){display:block;left:auto;top:auto;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));transform:none;width:min(240px,35vw);max-width:none;padding:10px 12px;line-height:1.45;background:#0c1625d9;box-shadow:0 7px 21px #101a264d}
+.qy-story.qy-breath-panel:not(.journal) h2{font-size:.98rem;margin:.1rem 0 .2rem;letter-spacing:.05em}
+.qy-story.qy-breath-panel:not(.journal) small{font-size:11px;letter-spacing:.045em}
+.qy-story.qy-breath-panel:not(.journal) p{margin:0 0 .45rem;font-size:13px}
+.qy-story.qy-breath-panel:not(.journal) button{min-height:34px}
+@media(max-width:720px), (max-height:480px){
+ .qy-story.qy-breath-panel:not(.journal){right:max(9px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:min(170px,33vw);padding:7px 9px}
+ .qy-story.qy-breath-panel:not(.journal) h2,.qy-story.qy-breath-panel:not(.journal) p{display:none}
+ .qy-story.qy-breath-panel:not(.journal) small{display:block;margin-bottom:4px;font-size:10px}
+ .qy-story.qy-breath-panel:not(.journal) button{min-height:40px;padding:.22rem .49rem}
+}
+
+/* Verified trial art, not granted to the formal campaign. */
+body:not(.qy-arena) .ink-rune[data-rune=G]{display:none}
+.ink-rune[data-rune=G]{--t:#a4efd4}
+
+body:not(.qy-formation-drill) .ink-rune[data-rune=V]{display:none}
+.ink-rune[data-rune=V]{--t:#ffdeb1}
+.qy-formation-drill:not(.qy-combined-arsenal) .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.03em}
+
+/* Keep four-character sword labels and their touch targets whole in short landscape. */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px){
+ .qy-formation-drill .ink-rune{min-width:44px;min-height:44px}
+ .qy-formation-drill .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:0}
+ .qy-formation-drill .ink-rune:active{transform:none}
+ .qy-formation-drill .ink-rune:active .ink-glyph{transform-box:fill-box;transform-origin:center;scale:.92}
+}
+
+body:not(.qy-spirit-drill) .ink-rune[data-rune=B]{display:none}
+.qy-spirit-drill .ink-rune:is([data-rune=E],[data-rune=Q],[data-rune=R]){display:none!important}
+
+body:not(.qy-mental-sense) .ink-rune[data-rune=K],body:not(.qy-mental-pressure) .ink-rune[data-rune=U]{display:none}
+.qy-mental-drill .ink-rune:is([data-rune=E],[data-rune=Q],[data-rune=R],[data-rune=G],[data-rune=V]){display:none!important}
+.qy-mental-pressure .ink-rune[data-rune=F]{display:none!important}
+
+/* Pressure: leave the hero's robe and the companion's retreat in view. */
+@media(pointer:coarse){
+ body.qy-mental-pressure .ink-rune[data-rune=U]{min-width:44px;min-height:44px}
+ body.qy-mental-pressure .ink-interact{width:max-content;max-width:89vw;left:50%;right:auto;top:auto;bottom:12%;transform:translateX(-50%)}
+}
+@media(pointer:coarse) and (orientation:portrait){
+ body.qy-mental-pressure .ink-interact{bottom:26%}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-height:735px){
+ body.qy-mental-pressure .ink-interact{top:max(184px,26%);bottom:auto}
+}
+
+body:not(.qy-arena) .ink-rune[data-rune=Z],.qy-mental-drill .ink-rune[data-rune=Z]{display:none!important}
+body:not(.qy-splitting-trial,.qy-cold-flames,.qy-fan-trial,.qy-silver-puppet,.qy-solar-essence) .ink-rune[data-rune=Y]{display:none!important}
+
+body:not(.qy-wings-trial,.qy-combined-arsenal,.qy-magnetic-mountain,.qy-bixie-thunder) .ink-rune[data-rune=T],.qy-wings-trial .ink-rune:not([data-rune=T],[data-rune=E]){display:none!important}
+.qy-wings-trial .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-bixie-thunder .ink-rune:not([data-rune=Q],[data-rune=T],[data-rune=F],[data-rune=E]),
+.qy-bixie-thunder .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-bixie-thunder .ink-rune[data-rune=F]{display:grid!important}
+.qy-bixie-thunder .ink-rune small{width:max-content;white-space:nowrap}
+@media(pointer:coarse){.qy-bixie-thunder .ink-rune[data-rune]{min-width:44px;min-height:44px}}
+
+body:not(.qy-low-arts-trial) .ink-rune:is([data-rune=N],[data-rune=L],[data-rune=I],[data-rune=P]),.qy-low-arts-trial .ink-rune:not([data-rune=N],[data-rune=L],[data-rune=I],[data-rune=P],[data-rune=F]){display:none!important}
+.qy-low-arts-trial .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+
+body:not(.qy-talisman-trial) .ink-rune[data-rune=O],body:not(.qy-talisman-trial,.qy-gold-talisman,.qy-soul-trial,.qy-sky-vessel,.qy-cold-flames,.qy-metal-beetles,.qy-puppet-trial,.qy-fan-trial,.qy-cold-recall,.qy-beetle-armor,.qy-second-soul,.qy-disorder,.qy-spirit-lotus,.qy-magnetic-mountain,.qy-five-spirits,.qy-silver-puppet,.qy-spirit-descent,.qy-jade-ruler,.qy-six-ding,.qy-solar-essence,.qy-recast-essence,.qy-wind-skiff,.qy-transit-seal,.qy-concealment,.qy-fansheng,.qy-mountain-ape,.qy-malachite,.qy-gold-boy,.qy-ternary,.qy-qingpan,.qy-frost-centipedes,.qy-spring-li,.qy-nine-palace,.qy-refined-vajra,.qy-phoenix-rift,.qy-wanlong-watch,.qy-dark-boots,.qy-gold-beetle-trio,.qy-thought-chain,.qy-linked-puppet,.qy-void-eye,.qy-earth-brick,.qy-golden-brood,.qy-gale-nine,.qy-silver-moon,.qy-xing-beast,.qy-yin-cocoon) .ink-rune[data-rune=X],.qy-talisman-trial .ink-rune:not([data-rune=O],[data-rune=X],[data-rune=F]),:is(.qy-gold-talisman,.qy-soul-trial,.qy-sky-vessel) .ink-rune:not([data-rune=X],[data-rune=F]){display:none!important}
+:is(.qy-talisman-trial,.qy-gold-talisman,.qy-soul-trial,.qy-sky-vessel) .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+/* These core drills have a real noncombat F action, unlike the core arena. */
+:is(.qy-soul-trial,.qy-mental-sense) .ink-rune[data-rune=F]{display:grid!important}
+
+.qy-azure-sight .ink-rune[data-rune=K]{display:grid!important}
+.qy-azure-sight .ink-rune:not([data-rune=K],[data-rune=F]){display:none!important}
+.qy-azure-sight .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+
+.qy-cold-flames .ink-rune[data-rune=K]{display:grid!important}
+.qy-cold-flames .ink-rune:not([data-rune=F],[data-rune=X],[data-rune=Y],[data-rune=K]){display:none!important}
+.qy-cold-flames .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+
+:is(.qy-cold-flames,.qy-azure-sight,.qy-sky-vessel,.qy-soul-trial) .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.qy-talisman-trial .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.03em}
+.qy-talisman-trial .ink-rune.ink-used .ink-glyph{opacity:.37}
+@media(pointer:coarse){
+ .qy-talisman-trial .ink-hud{--r:clamp(44px,12vmin,54px)}
+ .qy-talisman-trial .ink-strip{gap:clamp(14px,3.6vmin,19px)}
+ .qy-talisman-trial .ink-interact{min-height:44px}
+}
+.qy-sky-vessel .ink-rune.ink-used .ink-glyph{opacity:.37}
+@media(pointer:coarse){
+ .qy-sky-vessel .ink-hud{--r:clamp(44px,12vmin,54px)}
+ .qy-sky-vessel .ink-strip{gap:clamp(14px,3.6vmin,19px)}
+ .qy-sky-vessel .ink-interact{min-height:44px}
+}
+/* Keep the trial hint clear of the companion, not on top of its torso. */
+@media(pointer:coarse){
+ body.qy-soul-trial .ink-rune:is([data-rune=F],[data-rune=X]){min-width:44px;min-height:44px}
+ body.qy-soul-trial .ink-interact{bottom:17%;width:max-content;max-width:47vw;left:50%;right:auto;top:auto;transform:translateX(-50%)}
+}
+@media(pointer:coarse) and (orientation:portrait){
+ body.qy-soul-trial .ink-interact{bottom:24%;max-width:85vw;left:50%;right:auto;transform:translateX(-50%)}
+}
+/* The rehearsal borrows a canon checkpoint, but its own touch actions
+   must not be hidden by that checkpoint's combat locks. */
+.qy-canon.qy-spirit-drill .ink-strip{display:flex}
+.qy-canon.qy-spirit-drill .ink-rune:is([data-rune=B],[data-rune=F]){display:grid}
+.qy-spirit-drill .qy-canon-status,.qy-spirit-drill .ink-small [data-cmd=dash]{display:none!important}
+.qy-spirit-drill .qy-trial-banner{top:var(--sy)}
+.qy-spirit-drill .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.qy-spirit-drill .ink-qi,.qy-spirit-drill .ink-MP-num{display:block}
+/* Keep the painted rings circular but the two touch targets square and stationary. */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px){
+ .qy-spirit-drill .ink-hud{--r:44px}
+ .qy-spirit-drill .ink-rune:is([data-rune=B],[data-rune=F]){border-radius:0}
+ .qy-spirit-drill .ink-rune:is([data-rune=B],[data-rune=F]):active{transform:none}
+ .qy-spirit-drill .ink-rune:is([data-rune=B],[data-rune=F]):active .ink-glyph{transform-box:fill-box;transform-origin:center;scale:.92}
+}
+
+.qy-sense-encounter .ink-rune[data-rune=K],.qy-sense-encounter .ink-rune[data-rune=F]{display:grid!important}
+.qy-sense-encounter .ink-rune:not([data-rune=K],[data-rune=F]){display:none!important}
+.qy-sense-encounter .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-sense-encounter .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+/* Keep the circular artwork; grow only undersized F/K touch boxes and preserve jump clearance. */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px){
+ .qy-formed-sense .ink-rune:is([data-rune=F],[data-rune=K]){min-width:44px;min-height:44px;border-radius:0}
+ .qy-formed-sense .ink-small{margin-bottom:max(0px,44px - var(--r))}
+ .qy-formed-sense .ink-rune:is([data-rune=F],[data-rune=K]):active{transform:none}
+ .qy-formed-sense .ink-rune:is([data-rune=F],[data-rune=K]):active .ink-glyph{transform-box:fill-box;transform-origin:center;scale:.92}
+}
+
+.qy-splitting-trial .ink-rune small,.qy-combined-arsenal .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+@media(max-width:620px) and (min-height:500px){
+ .qy-combined-arsenal .ink-strip{
+  display:grid;grid-template-columns:repeat(5,var(--r));grid-auto-rows:var(--r);
+  column-gap:clamp(6px,2.45vw,16px);row-gap:calc(var(--r)*.42);
+ }
+ .qy-combined-arsenal .ink-small{bottom:calc(var(--sy) + var(--r) * 2.42 + 6.16em)}
+ /* Read-only sword formation/countdown stays above dodge, jump and lock. */
+ .qy-combined-arsenal .ink-interact:disabled{
+  bottom:calc(var(--sy) + var(--r) * 2.42 + 6.16em + 52px);max-width:78vw
+ }
+}
+
+.qy-combined-arsenal .ink-rune[data-rune=K],.qy-combined-nascent .ink-rune[data-rune=U]{display:grid!important}
+
+.qy-combined-core.qy-field-confirm .ink-rune[data-rune=F]{display:grid!important}
+
+.qy-metal-beetles .ink-rune[data-rune=F]{display:grid!important}
+.qy-metal-beetles .ink-rune:not([data-rune=F],[data-rune=X]){display:none!important}
+.qy-metal-beetles .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-metal-beetles .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-puppet-trial .ink-rune:is([data-rune=F],[data-rune=X]){display:grid!important}
+.qy-puppet-trial .ink-rune:not([data-rune=F],[data-rune=X]){display:none!important}
+.qy-puppet-trial .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-puppet-trial .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-fan-trial .ink-rune:is([data-rune=F],[data-rune=X],[data-rune=Y]){display:grid!important}
+.qy-fan-trial .ink-rune:not([data-rune=F],[data-rune=X],[data-rune=Y]){display:none!important}
+.qy-fan-trial .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-fan-trial .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-cold-recall .ink-rune:is([data-rune=F],[data-rune=X],[data-rune=K]){display:grid!important}
+.qy-cold-recall .ink-rune:not([data-rune=F],[data-rune=X],[data-rune=K]){display:none!important}
+.qy-cold-recall .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-cold-recall .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.ink-interact:disabled{opacity:1;pointer-events:none;cursor:default}
+.ink-interact kbd[hidden]{display:none}
+
+.qy-beetle-armor .ink-rune:is([data-rune=F],[data-rune=X]){display:grid!important}
+.qy-beetle-armor .ink-rune:not([data-rune=F],[data-rune=X]){display:none!important}
+.qy-beetle-armor .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-beetle-armor .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.qy-beetle-armor .ink-rune.ink-used .ink-glyph{opacity:.38}
+.qy-beetle-armor .ink-rune:active{transform:none}
+.qy-beetle-armor .ink-rune:active .ink-glyph{transform-box:fill-box;transform-origin:center;scale:.92}
+@media(pointer:coarse){
+ .qy-beetle-armor .ink-hud{--r:clamp(44px,12vmin,54px)}
+ .qy-beetle-armor .ink-strip{gap:clamp(14px,3.6vmin,19px)}
+ .qy-beetle-armor .ink-interact{min-height:44px}
+}
+@media(pointer:coarse){
+ .qy-trial .ink-interact{white-space:normal;padding-right:.8em!important}
+ .qy-trial .ink-interact kbd{flex:0 0 1.66em}
+ .qy-trial .ink-interact span{min-width:0;overflow-wrap:anywhere;line-height:1.38}
+}
+
+.qy-second-soul .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=X]){display:grid!important}
+.qy-second-soul .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=X]){display:none!important}
+.qy-second-soul .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-second-soul .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-disorder .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=X]){display:grid!important}
+.qy-disorder .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=X]){display:none!important}
+.qy-disorder .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-disorder .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.qy-disorder .ink-rune[data-rune=K]{--t:#b7e4fa}
+.qy-disorder .ink-rune[data-rune=X]{--t:#ffe395}
+.qy-disorder .ink-rune.ink-used .ink-glyph{opacity:.38}
+@media(pointer:coarse){
+ .qy-disorder .ink-hud{--r:clamp(44px,11.8vmin,55px)}
+ .qy-disorder .ink-strip{gap:clamp(11px,3.1vmin,18px)}
+}
+
+.qy-spirit-lotus .ink-rune:is([data-rune=F],[data-rune=X]){display:grid!important}
+.qy-spirit-lotus .ink-rune:not([data-rune=F],[data-rune=X]){display:none!important}
+.qy-spirit-lotus .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-spirit-lotus .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-magnetic-mountain .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=X],[data-rune=T]){display:grid!important}
+.qy-magnetic-mountain .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=X],[data-rune=T]){display:none!important}
+.qy-magnetic-mountain .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-magnetic-mountain .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+/* Present only while a real left touch is held; pure feedback, not a new control. */
+.qy-touch-steer{
+ position:fixed;width:92px;height:92px;transform:translate(-50%,-50%);z-index:8;
+ display:grid;place-items:center;border-radius:50%;pointer-events:none;
+ border:1px solid #a6d4c396;background:radial-gradient(circle,#163a3c00 42%,#132b35ae);box-shadow:0 0 0 4px #0c29323c;
+}
+.qy-touch-steer[hidden]{display:none}
+.qy-touch-nub{
+ width:26px;height:26px;border-radius:50%;border:1px solid #e1f9dcaa;
+ background:#84bcb752;box-shadow:0 2px 8px #0a192589;
+}
+
+.qy-five-spirits .ink-rune:is([data-rune=F],[data-rune=X]){display:grid!important}
+.qy-five-spirits .ink-rune:not([data-rune=F],[data-rune=X]){display:none!important}
+.qy-five-spirits .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-five-spirits .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-silver-puppet .ink-rune:is([data-rune=F],[data-rune=Y],[data-rune=X]){display:grid!important}
+.qy-silver-puppet .ink-rune:not([data-rune=F],[data-rune=X],[data-rune=Y]){display:none!important}
+.qy-silver-puppet .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-silver-puppet .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-thunder-serpent .ink-rune:is([data-rune=F],[data-rune=Q]){display:grid!important}
+.qy-thunder-serpent .ink-rune:not([data-rune=F],[data-rune=Q]){display:none!important}
+.qy-thunder-serpent .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-thunder-serpent .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-spirit-descent .ink-rune:is([data-rune=F],[data-rune=X],[data-rune=Q]){display:grid!important}
+.qy-spirit-descent .ink-rune:not([data-rune=F],[data-rune=X],[data-rune=Q]){display:none!important}
+.qy-spirit-descent .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-spirit-descent .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+
+.qy-jade-ruler .ink-rune:is([data-rune=F],[data-rune=X],[data-rune=Q]){display:grid!important}
+.qy-jade-ruler .ink-rune:not([data-rune=F],[data-rune=X],[data-rune=Q]){display:none!important}
+.qy-jade-ruler .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-jade-ruler .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+
+.qy-six-ding .ink-rune:is([data-rune=F],[data-rune=X],[data-rune=Q]){display:grid!important}
+.qy-six-ding .ink-rune:not([data-rune=F],[data-rune=X],[data-rune=Q]){display:none!important}
+.qy-six-ding .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-six-ding .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+
+.qy-solar-essence .ink-rune:is([data-rune=F],[data-rune=X],[data-rune=Y]){display:grid!important}
+.qy-solar-essence .ink-rune:not([data-rune=F],[data-rune=X],[data-rune=Y]){display:none!important}
+.qy-solar-essence .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-solar-essence .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+
+.qy-gold-page .ink-rune:is([data-rune=F],[data-rune=Q],[data-rune=G]){display:grid!important}
+.qy-gold-page .ink-rune:not([data-rune=F],[data-rune=Q],[data-rune=G]){display:none!important}
+.qy-gold-page .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-gold-page .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+
+.qy-recast-essence .ink-rune:is([data-rune=F],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-recast-essence .ink-rune:not([data-rune=F],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-recast-essence .ink-small [data-cmd]:not([data-cmd=jump]){display:none!important}
+.qy-recast-essence .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+
+.qy-wind-skiff .ink-rune:is([data-rune=F],[data-rune=E],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-wind-skiff .ink-rune:not([data-rune=F],[data-rune=E],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-wind-skiff .ink-small [data-cmd]{display:none!important}
+.qy-wind-skiff .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+
+.qy-transit-seal .ink-rune:is([data-rune=F],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-transit-seal .ink-rune:not([data-rune=F],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-transit-seal .ink-small [data-cmd]{display:none!important}
+.qy-transit-seal .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-concealment .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=X]){display:grid!important}
+.qy-concealment .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=X]){display:none!important}
+.qy-concealment .ink-small [data-cmd]{display:none!important}
+.qy-concealment .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+
+.qy-blood-shadow .ink-rune:is([data-rune=F],[data-rune=Q]){display:grid!important}
+.qy-blood-shadow .ink-rune:not([data-rune=F],[data-rune=Q]){display:none!important}
+.qy-blood-shadow .ink-small [data-cmd]{display:none!important}
+.qy-blood-shadow .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.qy-silver-flame .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q]){display:grid!important}
+.qy-silver-flame .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q]){display:none!important}
+.qy-silver-flame .ink-small [data-cmd]{display:none!important}
+.qy-silver-flame .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.qy-taiyi-veil .ink-rune:is([data-rune=F],[data-rune=E],[data-rune=Q]){display:grid!important}
+.qy-taiyi-veil .ink-rune:not([data-rune=F],[data-rune=E],[data-rune=Q]){display:none!important}
+.qy-taiyi-veil .ink-small [data-cmd]{display:none!important}
+.qy-taiyi-veil .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.qy-fansheng .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-fansheng .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-fansheng .ink-small [data-cmd]{display:none!important}
+.qy-fansheng .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.qy-mountain-ape .ink-rune:is([data-rune=F],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-mountain-ape .ink-rune:not([data-rune=F],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-mountain-ape .ink-small [data-cmd]{display:none!important}
+.qy-mountain-ape .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.04em}
+.qy-malachite .ink-rune:is([data-rune=F],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-malachite .ink-rune:not([data-rune=F],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-malachite .ink-small [data-cmd]{display:none!important}
+.qy-malachite .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.02em}
+.qy-gold-boy .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-gold-boy .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-gold-boy .ink-small [data-cmd]{display:none!important}
+.qy-gold-boy .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.035em}
+.qy-ternary .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-ternary .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-ternary .ink-small [data-cmd]{display:none!important}
+.qy-ternary .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.03em}
+.qy-qingpan .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-qingpan .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-qingpan .ink-small [data-cmd]{display:none!important}
+.qy-qingpan .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+.qy-frost-centipedes .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=X]){display:grid!important}
+.qy-frost-centipedes .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=X]){display:none!important}
+.qy-frost-centipedes .ink-small [data-cmd]{display:none!important}
+.qy-frost-centipedes .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+.qy-spring-li .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-spring-li .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-spring-li .ink-small [data-cmd]{display:none!important}
+.qy-spring-li .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+.qy-nine-palace .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-nine-palace .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:none!important}
+.qy-nine-palace .ink-small [data-cmd]{display:none!important}
+.qy-nine-palace .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+.qy-lightning-rite .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q]){display:grid!important}
+.qy-lightning-rite .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q]){display:none!important}
+.qy-lightning-rite .ink-small [data-cmd]{display:none!important}
+.qy-lightning-rite .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+.qy-refined-vajra .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=X]){display:grid!important}
+.qy-refined-vajra .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=X]){display:none!important}
+.qy-refined-vajra .ink-small [data-cmd]{display:none!important}
+.qy-refined-vajra .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+:is(.qy-phoenix-rift,.qy-wanlong-watch,.qy-dark-boots,.qy-thought-chain,.qy-linked-puppet,.qy-void-eye,.qy-earth-brick,.qy-golden-brood,.qy-gale-nine,.qy-silver-moon,.qy-yin-cocoon) .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+:is(.qy-phoenix-rift,.qy-wanlong-watch,.qy-dark-boots,.qy-thought-chain,.qy-linked-puppet,.qy-void-eye,.qy-earth-brick,.qy-golden-brood,.qy-gale-nine,.qy-silver-moon,.qy-yin-cocoon) .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:none!important}
+:is(.qy-phoenix-rift,.qy-wanlong-watch,.qy-dark-boots,.qy-thought-chain,.qy-linked-puppet,.qy-void-eye,.qy-earth-brick,.qy-golden-brood,.qy-gale-nine,.qy-silver-moon,.qy-yin-cocoon) .ink-small [data-cmd]{display:none!important}
+:is(.qy-phoenix-rift,.qy-wanlong-watch,.qy-dark-boots,.qy-thought-chain,.qy-linked-puppet,.qy-void-eye,.qy-earth-brick,.qy-golden-brood,.qy-gale-nine,.qy-silver-moon,.qy-yin-cocoon) .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+.qy-gold-beetle-trio .ink-rune:is([data-rune=F],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-gold-beetle-trio .ink-rune:not([data-rune=F],[data-rune=Q],[data-rune=X]),.qy-gold-beetle-trio .ink-small [data-cmd]{display:none!important}
+.qy-gold-beetle-trio .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+.qy-xing-beast .ink-rune:is([data-rune=F],[data-rune=Q],[data-rune=X]){display:grid!important}
+.qy-xing-beast .ink-rune:not([data-rune=F],[data-rune=Q],[data-rune=X]),.qy-xing-beast .ink-small [data-cmd]{display:none!important}
+.qy-xing-beast .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+body.qy-soul-bell .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=X]){display:grid!important}
+body.qy-soul-bell .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=X]),.qy-soul-bell .ink-small [data-cmd]{display:none!important}
+body.qy-soul-bell .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+
+body.qy-peng-feather .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=X]){display:grid!important}
+body.qy-peng-feather .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=X]),.qy-peng-feather .ink-small [data-cmd]{display:none!important}
+body.qy-peng-feather .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+body.qy-attached-beetle .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+body.qy-attached-beetle .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]),.qy-attached-beetle .ink-small [data-cmd]{display:none!important}
+body.qy-gold-net .ink-rune:is([data-rune=F],[data-rune=Q],[data-rune=X]){display:grid!important;min-width:46px;min-height:46px;border-radius:0}
+body.qy-gold-net .ink-rune:not([data-rune=F],[data-rune=Q],[data-rune=X]),body.qy-gold-net .ink-small [data-cmd]{display:none!important}
+body.qy-gold-net .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.05em}
+body.qy-gold-net .ink-rune[data-rune=X]{--t:#ffcf65}
+body.qy-gold-net .ink-rune:active{transform:none}
+body.qy-gold-net .ink-rune:active .ink-glyph{transform-box:fill-box;transform-origin:center;scale:.92}
+body.qy-gold-net .ink-interact{top:auto;bottom:19%;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:78vw;min-height:44px}
+@media(max-height:560px){body.qy-gold-net .ink-interact{bottom:24%;max-width:55vw}}
+@media(max-aspect-ratio:1/1){body.qy-gold-net .ink-interact{bottom:24%;max-width:85vw}}
+body.qy-green-vial .ink-rune:is([data-rune=F],[data-rune=Q],[data-rune=K]){display:grid!important;min-width:46px;min-height:46px;border-radius:0}
+body.qy-green-vial .ink-rune:not([data-rune=F],[data-rune=Q],[data-rune=K]),body.qy-green-vial .ink-small [data-cmd]{display:none!important}
+body.qy-green-vial .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.05em}
+body.qy-green-vial .ink-rune[data-rune=Q]{--t:#94ffd3}
+body.qy-green-vial .ink-rune[data-rune=K]{--t:#ddfaff}
+body.qy-green-vial .ink-rune:active{transform:none}
+body.qy-green-vial .ink-rune:active .ink-glyph{transform-box:fill-box;transform-origin:center;scale:.92}
+body.qy-green-vial .ink-interact{top:auto;bottom:19%;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:78vw;min-height:44px}
+@media(max-height:560px){body.qy-green-vial .ink-interact{bottom:24%;max-width:55vw}}
+@media(max-aspect-ratio:1/1){body.qy-green-vial .ink-interact{bottom:24%;max-width:85vw}}
+body.qy-attached-beetle .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.02em}
+/* Keep the painted rings round, but let a held fingertip keep the same square target. */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px){
+ body.qy-attached-beetle .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){min-width:44px;min-height:44px;border-radius:0}
+ body.qy-attached-beetle .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]):active{transform:none}
+ body.qy-attached-beetle .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]):active .ink-glyph{transform-box:fill-box;transform-origin:center;scale:.92}
+}
+body.qy-peacock-silk .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+body.qy-peacock-silk .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]),.qy-peacock-silk .ink-small [data-cmd]{display:none!important}
+body.qy-peacock-silk .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+body.qy-palm-catch .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=X]){display:grid!important}
+body.qy-palm-catch .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=X]),.qy-palm-catch .ink-small [data-cmd]{display:none!important}
+body.qy-palm-catch .ink-rune small{width:max-content;white-space:nowrap;letter-spacing:.028em}
+body.qy-four-mark .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+body.qy-four-mark .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]),.qy-four-mark .ink-small [data-cmd]{display:none!important}
+body.qy-four-mark .ink-rune small{white-space:nowrap;letter-spacing:.02em}
+body.qy-north-light .ink-rune:is([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]){display:grid!important}
+body.qy-north-light .ink-rune:not([data-rune=F],[data-rune=K],[data-rune=Q],[data-rune=X]),.qy-north-light .ink-small [data-cmd]{display:none!important}
+body.qy-north-light .ink-rune small{white-space:nowrap;letter-spacing:.02em}
+
+.qy-fox-sense .ink-small [data-cmd=jump]{display:none!important}
+
+@media (pointer:coarse){.qy-wings-trial .ink-rune[data-rune=E],:is(.qy-wings-trial,.qy-combined-arsenal) .ink-rune[data-rune=T]{min-width:44px;min-height:44px}}
+
+/* E156 needs visible controls in phone portrait and keeps the source of
+   the on-screen motion clear even on a short, landscape viewport. */
+/* Walks and dialogue keep their HUD. Scripted photography is the only state
+   with no world controls; the cancel button lives outside the HUD. */
+body:has(>.qy-nascent.qy-breath-panel:not([hidden]))>.ink-hud{visibility:hidden}
+
+.qy-story.qy-nascent.qy-breath-panel:not(.journal){
+  width:min(284px,45vw);
+  border-color:#8db3a88c;
+  background:linear-gradient(145deg,#102631ef,#10232be8);
+}
+.qy-nascent.qy-breath-panel p{color:#e5e0cb;min-height:2.4em}
+.qy-nascent.qy-breath-panel progress{
+  display:block;width:100%;height:3px;margin:6px 0 9px;
+  border:0;border-radius:9px;overflow:hidden;appearance:none;
+  accent-color:#9ee0c4;background:#b1dace36;
+}
+.qy-nascent.qy-breath-panel progress[hidden],.qy-nascent .qy-story-actions button[hidden]{display:none}
+.qy-nascent.qy-breath-panel progress::-webkit-progress-bar{background:#b1dace36}
+.qy-nascent.qy-breath-panel progress::-webkit-progress-value{background:#9ee0c4}
+.qy-nascent.qy-breath-panel progress::-moz-progress-bar{background:#9ee0c4}
+.qy-nascent .qy-story-actions button:disabled{opacity:.58;cursor:default}
+.qy-nascent .qy-story-actions .nascent-quit{background:transparent;color:#c1d5d0;border-color:#93b5ae6e}
+@media(max-width:720px), (max-height:480px){
+  .qy-story.qy-nascent.qy-breath-panel:not(.journal){width:min(222px,50vw);max-height:none;overflow:visible}
+  .qy-story.qy-nascent.qy-breath-panel:not(.journal) h2{display:block}
+  .qy-story.qy-nascent.qy-breath-panel:not(.journal) .qy-story-actions{gap:5px;justify-content:flex-start}
+  .qy-story.qy-nascent.qy-breath-panel:not(.journal) button{min-height:44px;font-size:13px}
+}

@@ -1,0 +1,54 @@
+/* Aim to keep the sky and witnesses visible instead of laying a menu over
+   them. The mobile controls remain standard HTML buttons (44 px targets). */
+section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal){
+  display:block;top:auto;transform:none;
+  left:max(16px,env(safe-area-inset-left,0px));right:auto;bottom:max(12px,env(safe-area-inset-bottom,0px));
+  width:min(405px,calc(100vw - 32px));max-width:none;max-height:45dvh;overflow:auto;
+  padding:9px 12px 8px;border-color:#a7c8b070;border-left:2px solid #c2b77c;
+  border-radius:1px;background:linear-gradient(110deg,#13242cf2,#142731d9);
+  color:#f5efdb;line-height:1.37;
+}
+section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal) h2{margin:.08rem 0 .28rem;letter-spacing:.075em;font-size:1.06rem}
+section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal) p{min-height:0;margin:0 0 .24rem;color:#e4dfc9;font-size:.83rem}
+section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal) .qy-story-actions{gap:5px;justify-content:flex-start}
+section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal) button{font-size:.80rem;padding:.22rem .52rem;min-width:0}
+.qy-nascent.qy-breath-panel .qy-story-actions .nascent-aux{color:#daead9;border-color:#7d9b97;background:#142d36}
+.qy-nascent.qy-breath-panel[data-rite-paused="true"] progress::-webkit-progress-value{background:#e3bc7e}
+.qy-nascent.qy-breath-panel[data-rite-paused="true"] progress::-moz-progress-bar{background:#e3bc7e}
+@media (pointer:coarse), (max-width:720px){
+  section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal) button{min-height:44px}
+}
+@media (max-width:440px){
+  section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal){padding:7px 9px;width:min(388px,calc(100vw - 26px));left:max(12px,env(safe-area-inset-left,0px))}
+}
+
+.qy-nascent.qy-reception-panel[data-reception="opening"]{border-left-color:#9dcca6}
+.qy-nascent.qy-reception-panel p{text-wrap:pretty}
+
+body:has(>.qy-nascent.qy-reception-panel:not([hidden]))>.ink-hud{visibility:hidden}
+/* The generic still-breath control hides narration on phones. In this episode
+   the caption distinguishes the distant manifestation from the inner soul. */
+section.qy-story.qy-nascent.qy-breath-panel:not(.journal) p{display:block;text-wrap:pretty}
+@media (pointer:coarse), (max-width:720px), (max-height:480px){
+  section.qy-story.qy-nascent:not([hidden]) .qy-story-actions button{min-height:44px;min-width:44px;touch-action:manipulation}
+}
+@media (max-width:368px){
+  section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal) button{padding-inline:6px}
+}
+@media (max-height:480px) and (orientation:landscape){
+  section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal){
+    width:min(421px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+    max-height:min(55dvh,calc(100dvh - 24px - env(safe-area-inset-bottom,0px)));
+    padding:6px 10px;bottom:max(7px,env(safe-area-inset-bottom,0px))
+  }
+  section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal) small{display:none}
+  section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal) h2{font-size:15px;margin:0 0 2px}
+  section.qy-story.qy-nascent:is(.qy-breath-panel,.qy-reception-panel):not(.journal) p{font-size:13px;line-height:1.38;margin-bottom:4px}
+  section.qy-story.qy-nascent.qy-breath-panel progress{margin:3px 0 6px}
+}
+@media (max-height:380px) and (orientation:landscape){
+  section.qy-story.qy-nascent:not(.journal):not(.qy-breath-panel):not(.qy-reception-panel){
+    max-height:53dvh;padding:5px 10px;line-height:1.35
+  }
+  section.qy-story.qy-nascent:not(.journal):not(.qy-breath-panel):not(.qy-reception-panel) p{font-size:13px;margin-block:2px 5px}
+}

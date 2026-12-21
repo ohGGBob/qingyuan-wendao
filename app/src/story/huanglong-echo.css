@@ -1,0 +1,62 @@
+/* Two ink strokes and a rice-grain tip. Nothing projects into the field. */
+.qy-summit .hs-probe[data-hs-echo]{
+ --echo-tint:#bcecd9;
+ --echo-rest:.76;
+ --echo-opacity:.66;
+ --echo-accent:.97;
+ --echo-peak:.90;
+}
+.qy-summit .hs-probe[data-hs-echo^="fold-"]{
+ --echo-tint:#f6d49c;
+ --echo-rest:.43;
+ --echo-opacity:.67;
+ --echo-accent:.98;
+ --echo-peak:1;
+}
+.qy-summit .hs-probe[data-hs-echo^="part-"]{
+ --echo-tint:#9dfaff;
+ --echo-rest:1;
+ --echo-opacity:.95;
+ --echo-accent:.70;
+ --echo-peak:.96;
+}
+.qy-summit .hs-probe[data-hs-echo]::before,.qy-summit .hs-probe[data-hs-echo]::after{
+ content:"";
+ position:absolute;
+ pointer-events:none;
+ top:calc(50% - 10px);
+ right:calc(100% + 4px);
+ width:clamp(0px,calc(50vw - 50% - 11px),38px);
+ height:20px;
+ --echo-side:1;
+ transform-origin:right center;
+ transform:scaleX(calc(var(--echo-side)*var(--echo-rest)));
+ opacity:var(--echo-opacity);
+ background:var(--echo-tint);
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q3 10 5 8Q7 10 10 10Q7 10 5 12Q3 10 0 10M8 10C18 9 18 3 25 4C30 5 27 10 24 8C28 8 27 5 24 5C20 5 17 11 8 10M12 11C21 10 23 12 28 12C32 12 33 9 38 8C34 10 33 14 27 14C22 14 21 11 12 11M18 13Q22 16 30 16Q22 18 18 13'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+ filter:drop-shadow(0 1px 1px #08262399);
+}
+.qy-summit .hs-probe[data-hs-echo]::after{
+ right:auto;
+ left:calc(100% + 4px);
+ --echo-side:-1;
+ translate:-100% 0;
+}
+/* No animation at all if reduced motion is enabled or unsupported.
+   The DOM is unchanged for an entire sustained reading. */
+@media (prefers-reduced-motion:no-preference){
+ .qy-summit .hs-probe[data-hs-echo$="-a"]::before,.qy-summit .hs-probe[data-hs-echo$="-a"]::after{
+  animation:hs-listen-a .89s cubic-bezier(.19,.56,.30,.96) both;
+ }
+ .qy-summit .hs-probe[data-hs-echo$="-b"]::before,.qy-summit .hs-probe[data-hs-echo$="-b"]::after{
+  animation:hs-listen-b .91s cubic-bezier(.19,.56,.30,.96) both;
+ }
+}
+@keyframes hs-listen-a{
+ from{opacity:.24;transform:scaleX(calc(var(--echo-side)*.26))}
+ 42%{opacity:var(--echo-peak);transform:scaleX(calc(var(--echo-side)*var(--echo-accent)))}
+}
+@keyframes hs-listen-b{
+ from{opacity:.27;transform:scaleX(calc(var(--echo-side)*.29))}
+ 46%{opacity:var(--echo-peak);transform:scaleX(calc(var(--echo-side)*var(--echo-accent)))}
+}

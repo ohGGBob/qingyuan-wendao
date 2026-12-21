@@ -1,0 +1,5 @@
+.ink-hud .qy-atlas-entry{position:absolute;top:calc(var(--sy) + var(--d) + 5.35rem);left:calc(var(--sx) + var(--d)*.5);transform:translateX(-50%);min-height:35px;padding:4px 11px;border-radius:8px;border:1px solid #b8a57c99;background:#233631ec;color:#f2dbac;font:650 12px/1.4 "Noto Serif SC",serif;letter-spacing:.05em;cursor:pointer}
+.ink-hud .qy-atlas-entry:focus-visible{outline:2px solid #f0d3a6;outline-offset:2px}
+.ink-hud .qy-atlas-entry:hover{background:#384e41e8}
+.ink-hud .qy-atlas-entry[hidden]{display:none!important}
+@media(pointer:coarse){.ink-hud .qy-atlas-entry{min-height:44px}}

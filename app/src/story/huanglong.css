@@ -1,0 +1,114 @@
+.qy-on-summit {
+ --hs-x:max(env(safe-area-inset-left), clamp(12px,3vw,40px));
+ --hs-y:max(env(safe-area-inset-top), clamp(10px,3.6vh,36px));
+ --hs-r:max(env(safe-area-inset-right), clamp(12px,3vw,40px));
+ --hs-bg:linear-gradient(115deg,#0e292ae8,#0e262ed9);
+ --hs-ink:#fff6df;
+ --hs-font:"Songti SC","Noto Serif CJK SC","STSong",SimSun,serif;
+}
+.qy-summit {
+ position:fixed;inset:0;pointer-events:none;z-index:15;color:var(--hs-ink);
+ font:normal clamp(15px,1.7vmin,20px)/1.6 var(--hs-font);user-select:none;
+}
+.qy-summit [hidden],.qy-summit[hidden]{display:none!important}
+.qy-summit p,.qy-summit h2{margin:0}
+.qy-summit button,body.qy-on-summit .qy-lab-trigger{
+ pointer-events:auto;touch-action:manipulation;cursor:pointer;color:var(--hs-ink);
+ min-height:44px;min-width:52px;border-radius:6px;border:1px solid #dcd7ae80;
+ padding:5px 13px;background:var(--hs-bg);font:600 15px/1.35 var(--hs-font);box-sizing:border-box;
+}
+.qy-summit button:focus-visible,body.qy-on-summit .qy-lab-trigger:focus-visible{outline:3px solid #d8f7cd;outline-offset:2px}
+.qy-summit button:disabled{pointer-events:none;cursor:default;color:#d4eadb;opacity:1}
+.qy-summit .hs-act:not(:disabled){background:#e5d8ae;color:#173637;border-color:#f8e9c1}
+.qy-summit .hs-return{line-height:1.12}
+.qy-summit .hs-return-label{position:relative;display:inline-block;vertical-align:middle;padding-bottom:max(12px,.87em)}
+.qy-summit .hs-return-hint{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:max(11px,.8em);font-weight:400;line-height:1.08;white-space:nowrap}
+.qy-summit header{
+ position:absolute;left:var(--hs-x);top:var(--hs-y);display:flex;align-items:center;min-height:44px;
+ text-shadow:0 2px 3px #061d20,0 0 9px #061d20;padding:0 10px;
+ background:linear-gradient(95deg,#10282e96,#10282e16);border-left:2px solid #d8b96e;
+}
+.qy-summit strong{font-size:1.25em;letter-spacing:.12em}
+.qy-summit header span{margin-left:.65em;color:#d5f9e6}
+body.qy-on-summit .qy-lab-trigger,.qy-summit .hs-pause{
+ display:block;position:fixed;left:auto;right:var(--hs-r);top:var(--hs-y);
+ bottom:auto;z-index:16;width:94px;transform:none;white-space:nowrap;
+}
+body.qy-on-summit .qy-lab-trigger{padding-inline:5px;letter-spacing:.01em}
+.qy-summit .hs-pause{width:62px;right:calc(var(--hs-r) + 102px)}
+.qy-summit .hs-copy{
+ position:absolute;left:calc(50% + (var(--hs-x) - var(--hs-r)) / 2);bottom:max(env(safe-area-inset-bottom),clamp(15px,5vh,64px));
+ transform:translateX(-50%);width:min(680px,calc(100vw - var(--hs-x) - var(--hs-r)));
+ box-sizing:border-box;padding:14px 21px;display:grid;grid-template-columns:1fr auto;column-gap:20px;
+ align-items:center;background:var(--hs-bg);border-left:2px solid #c5b373;border-radius:0 8px 8px 0;
+ box-shadow:0 8px 24px #0515193b;
+}
+.qy-summit h2{font-size:1.07em;letter-spacing:.08em;color:#f1d692;font-weight:600}
+.qy-summit .hs-copy p{grid-column:1;align-self:start}
+.qy-summit .hs-actions{display:flex;gap:6px;grid-area:1/2/3/3;flex-wrap:wrap}
+.qy-summit .hs-actions:has(button:not([hidden])){pointer-events:auto}
+.qy-summit .hs-probe{
+ position:absolute;top:calc(var(--hs-y) + 58px);left:50%;transform:translateX(-50%);
+ background:var(--hs-bg);color:#bdf3e2;border-radius:6px;padding:6px 14px;white-space:nowrap;
+}
+@media (max-width:680px){
+ .qy-summit .hs-copy{grid-template-columns:1fr;padding:11px 14px;font-size:14px}
+ .qy-summit .hs-actions{grid-area:auto;justify-content:flex-end}
+ .qy-summit .hs-actions button{margin-top:9px;padding:5px 10px}
+ .qy-summit header{padding:0 6px}
+ .qy-summit header span{margin-left:.4em;font-size:13px}
+ .qy-summit strong{font-size:16px;letter-spacing:.08em}
+}
+@media (max-width:390px){
+ .qy-summit header{display:grid;line-height:1.1}
+ .qy-summit header span{margin-left:0}
+}
+@media(max-height:470px){
+ .qy-summit{font-size:13px}
+ .qy-summit .hs-copy{display:grid;grid-template-columns:1fr auto;column-gap:8px;
+  bottom:max(8px,env(safe-area-inset-bottom));padding:5px 10px;line-height:1.35;font-size:13px}
+ .qy-summit .hs-actions{grid-area:1/2/3/3}
+ .qy-summit .hs-actions button{margin-top:0;padding:4px 7px;font-size:13px}
+}
+@media (max-width:460px) and (max-height:470px){
+ .qy-summit .hs-copy{display:block}
+ .qy-summit .hs-actions button{margin-top:4px}
+}
+
+/* On narrow touch screens this flex row can span beneath the left thumb.
+   The row's empty space belongs to the steering stick, not the HUD. Keep
+   the actual buttons (and their native gesture guard) interactive. */
+@media (pointer:coarse) and (max-width:680px){
+ .qy-summit[data-walk="true"]:is([data-stage="escort"],[data-stage="lodge"]) .hs-actions{pointer-events:none}
+}
+
+/* The aim and the world anchor stay in CSS pixels at any render scale. */
+.qy-summit :is(.hs-silver-target,.hs-silver-reticle){
+ position:absolute;pointer-events:none;transform:translate(-50%,-50%);box-sizing:border-box;border-radius:50%;z-index:0;
+}
+.qy-summit .hs-silver-target{
+ width:var(--hs-silver-size,26px);height:var(--hs-silver-size,26px);
+ border:1.5px dashed #ffe2b2;box-shadow:0 0 3px 1px #301710;
+}
+.qy-summit .hs-silver-reticle{
+ width:14px;height:14px;border:2px solid #e4ffff;box-shadow:0 0 3px 1px #072433;
+}
+.qy-summit .hs-silver-reticle::after{
+ content:'';position:absolute;inset:4px;background:#e4ffff;border-radius:50%;
+}
+.qy-summit[data-silver-aim="ready"] .hs-silver-target{
+ border-style:solid;border-color:#bdffe2;box-shadow:0 0 5px 2px #214d3b;
+}
+.qy-summit[data-silver-aim="ready"] .hs-silver-reticle{border-color:#bdffe2}
+
+/* An active lightning dodge can start in the empty part of the narrow action
+   row. The actual buttons keep their native hit targets and gestures. */
+@media (pointer:coarse) and (max-width:680px){
+ .qy-summit[data-walk="true"]:is([data-stage="net"],[data-stage="surge"]) .hs-actions{pointer-events:none}
+}
+
+/* Keep the page from claiming an active thumb as a scroll. The original
+   row and enabled buttons stay hit-testable to every pointer type. */
+@media(max-width:680px){
+ .qy-summit[data-walk="true"][data-stage="accept"][data-clash]:not([data-clash="off"]) .hs-actions{touch-action:none}
+}

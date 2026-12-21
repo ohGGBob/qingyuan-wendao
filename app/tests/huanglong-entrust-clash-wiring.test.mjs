@@ -1,0 +1,31 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';import {buildSync} from 'esbuild';
+const src=readFileSync('src/story/HuanglongTrial.ts','utf8'),m={exports:{}};
+new Function('module','require',buildSync({stdin:{contents:'export * from "./src/story/HuanglongFirstClash";export * from "./src/story/HuanglongEntrustRules";export {wardKey} from "./src/story/HuanglongWardRules";export {wantsTwinCharge} from "./src/story/HuanglongTwinRules";',resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false}).outputFiles[0].text)(m,createRequire(import.meta.url));const {FirstClash,HuanglongEntrust,wardKey,wantsTwinCharge}=m.exports;
+const piece=(start,end)=>{const a=src.indexOf(start),b=src.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,start);return src.slice(a,b)};
+const mk=new Function('ctx',`with(ctx){ ${piece(' const atOpening=',' const gestures=')} ${piece(' const endOpening=',' const commandFlame=')} ${piece(' const observeDirect=',' const sense=')}
+const frame=(dt)=>{ ${piece('  const keys=input.consume();','  const [dx,dy]=input.look();')}return 'world'; };
+const click=${piece(' ui.act.onclick=',' ui.back.onclick=').split('ui.act.onclick=')[1].trim()}
+return {act,frame,click,observeDirect};}`);
+function fixture(){const log=[],ticks=[],dt=1/60;let axis=[0,0],keys=[];const no=()=>false,mark=k=>(...a)=>{log.push(k);return false};const ctx={paused:false,done:false,document:{hidden:false},lab:{active:false},audio:{unlock:()=>{},play:()=>{}},launch:mark('launch'),ID:'mountain',q:{stage:'accept',page:2,clock:100,elapsed:8,ready:()=>true,act(){log.push('original-F');this.stage='net';this.page=0;return true},ward:{}},field:{root:{},mist:{}},reduced:true,opening:undefined,twins:undefined,lotus:undefined,cast:{sky:{shadowActor:{}}},hands:{reset:()=>log.push('hands-reset')},enterStage:()=>{},sync:()=>{},FirstClashView:class{control=new FirstClash();dispose(){log.push('clash-dispose')}},entrust:new HuanglongEntrust(false),entrustView:{draw(t,passing,aspect,clock,f){ticks.push([t,passing,clock]);f({})}},input:{consume(){const k=keys;keys=[];return k},axes:()=>axis,clear:()=>{}},p:{health:100,mode:'ground',position:{}},gestures:{clear:()=>{}},pause:()=>{ctx.paused=true},canvas:{clientWidth:960,clientHeight:540},graphics:{render:(...a)=>{assert.equal(a[5],'scene')}},silverPage:no,isLightningStage:no,wantsTwinCharge,lotusKey:no,wardKey,iceScene:no,mayWatchDirect:no,mayCharge:no,mayIce:no,lotusDirectStage:no,wantsCharge:no,isDuelStage:no,charge:mark('charge'),sense:mark('sense'),lotusAction:mark('lotus'),observe:mark('eye')};
+ const h=mk(ctx);const fr=(ks=[],axes=axis)=>{keys=ks;axis=axes;return h.frame(dt)};return {ctx,log,ticks,dt,h,fr};}
+test('combined source: F owns first-clash, pause wins, two dodges and planted Q bind, one F only then returns to world',()=>{
+ const {ctx,log,fr}=fixture();fr(['KeyF']);const c=ctx.opening.control;assert.equal(c.phase,'black');fr(['KeyF','KeyQ']);assert.equal(c.phase,'black');assert.ok(!log.includes('original-F'));
+ const old=c.age;fr(['KeyP','KeyF']);assert.equal(c.age,old);assert.equal(ctx.paused,true);ctx.paused=false;
+ for(let i=0;i<600&&c.phase!=='caught';i++){const a=c.phase==='straight'?[0,-1]:c.phase==='below'?[1,-1]:[0,0];fr(c.canNet?['KeyQ']:[],a)}
+ assert.equal(c.phase,'caught');assert.equal(ctx.entrust.active,false);fr(['KeyF'],[0,0]);assert.equal(ctx.opening,undefined);assert.equal(ctx.q.stage,'net');assert.equal(log.filter(x=>x==='original-F').length,1);assert.equal(log.filter(x=>x==='clash-dispose').length,1);
+});
+test('combined source: R skips the optional opening; insert consumes its own F only, freezes world RAF, then restores normal controls',()=>{
+ const {ctx,h,fr,log,ticks}=fixture();fr(['KeyF']);fr(['KeyR']);assert.equal(ctx.q.stage,'net');assert.equal(ctx.opening,undefined);
+ Object.assign(ctx.q,{stage:'siegeDrive',page:1,clock:289.933,elapsed:2.833,heard:true,second:true,holesHeld:true,rings:1});const e={...ctx.q,clock:ctx.q.clock-1/60,elapsed:ctx.q.elapsed-1/60,oldMist:true,sixHoles:true,ringVisible:true,crossedMist:true,atFirstGap:false};assert(ctx.entrust.begin(ctx.q,ctx.p,e));const beginLog=[...log];
+ assert.equal(fr(['KeyF','KeyQ']),undefined);assert.equal(ctx.entrust.passing,false);while(!ctx.entrust.ready)fr(['KeyK','KeyR','KeyQ']);assert.deepEqual(log,beginLog);
+ fr(['KeyP','KeyF']);assert.equal(ctx.entrust.passing,false);const n=ticks.length;fr(['KeyF']);assert.equal(ticks.length,n);ctx.paused=false;
+ h.click();assert.equal(ctx.entrust.passing,true);let f=0;while(ctx.entrust.active&&f++<150)assert.equal(fr(['KeyK','KeyR','KeyQ','KeyF']),undefined);assert(f<150);assert(ticks.length>110);assert.ok(ticks.every(x=>x[2]===289.933));assert.deepEqual(log,beginLog);assert.equal(fr([]),'world');assert.equal(ctx.opening,undefined);
+ const d=piece("window.removeEventListener('blur',lostFocus);",'ui.box.remove()');for(const x of ['opening?.dispose()','entrustView?.dispose()','lotus?.dispose()','graphics.renderer.dispose()'])assert.equal(d.split(x).length,2,x);
+});
+test('combined with TH1: forwarding only belongs to live first-clash; transition to entrust and cleanup do not leak lost capture listeners',()=>{
+ const gate=new Function('ctx','with(ctx){return '+piece(' const releaseClashThumb=guardClashThumb(ui.box,input,',';\n window.addEventListener').split('ui.box,input,')[1].slice(0,-1)+'}');
+ const {ctx}=fixture(),takes=gate(ctx);assert.equal(takes(),false);ctx.opening={};assert.equal(takes(),true);
+ for(const [parent,k] of [[ctx,'paused'],[ctx,'done'],[ctx.lab,'active']]){parent[k]=true;assert.equal(takes(),false);parent[k]=false}
+ ctx.opening=undefined;Object.assign(ctx.q,{stage:'siegeDrive',page:1,elapsed:2.833,clock:289.933,heard:true,second:true,holesHeld:true,rings:1});assert(ctx.entrust.begin(ctx.q,ctx.p,{...ctx.q,clock:ctx.q.clock-1/60,elapsed:ctx.q.elapsed-1/60,oldMist:true,sixHoles:true,ringVisible:true,crossedMist:true,atFirstGap:false}));assert.equal(takes(),false);
+ const d=piece("window.removeEventListener('blur',lostFocus);",'ui.box.remove()');assert.equal(d.split('releaseClashThumb();').length,2);assert.ok(d.includes('releaseClashThumb();opening?.dispose();entrustView?.dispose()'));
+});

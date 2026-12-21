@@ -1,0 +1,52 @@
+.qy-local-score {
+  position: fixed;
+  top: max(13px, env(safe-area-inset-top));
+  right: max(17px, env(safe-area-inset-right));
+  width: max-content;
+  max-width: calc(100vw - max(17px, env(safe-area-inset-left)) - max(17px, env(safe-area-inset-right)));
+  box-sizing: border-box;
+  z-index: 78;
+  color: #fae8cb;
+  border: 1px solid #bba2799c;
+  background: #13232eee;
+  font: 13px/1.5 system-ui, sans-serif;
+  box-shadow: 0 4px 15px #08171a55;
+  pointer-events: auto;
+}
+.qy-local-score[hidden], .qy-local-score [hidden] { display: none !important; }
+.qy-local-score > summary {
+  cursor: pointer;
+  padding: .45em .75em;
+  min-height: 35px;
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+.qy-local-score[open] { width: min(334px, calc(100vw - 34px)); }
+.qy-local-score-body {
+  max-height: calc(65dvh - 35px);
+  padding: 0 .85em .85em;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.qy-local-score-body p { margin: .45em 0; color: #d9d0bf; }
+.qy-local-score-filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b2efdd; }
+.qy-local-score-actions { display: flex; flex-wrap: wrap; gap: .4em; margin: .6em 0; }
+.qy-local-score-actions button, .qy-local-score-fields input {
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: .18em .55em;
+  font: inherit;
+  color: inherit;
+  background: #1c3544;
+  border: 1px solid #bba279ad;
+}
+.qy-local-score-actions button { cursor: pointer; touch-action: manipulation; }
+.qy-local-score-actions button:disabled { opacity: .46; cursor: default; }
+.qy-local-score :focus-visible { outline: 2px solid #f3d5a6; outline-offset: 1px; }
+.qy-local-score-fields label { display: flex; gap: 1em; align-items: center; justify-content: space-between; margin-top: .4em; }
+.qy-local-score-fields input { width: 6em; }
+@media (hover: none), (pointer: coarse) {
+  .qy-local-score > summary, .qy-local-score-actions button, .qy-local-score-fields input { min-height: 42px; }
+  .qy-local-score-fields input { font-size: 16px; }
+}

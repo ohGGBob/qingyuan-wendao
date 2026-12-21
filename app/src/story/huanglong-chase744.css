@@ -1,0 +1,10 @@
+.qy-chase744 {pointer-events:none;position:fixed;inset:0;z-index:18;color:#f6eedc;text-shadow:0 1px 2px #191c1c;font:15px/1.55 system-ui,sans-serif}
+.qy-chase744 header {display:flex;align-items:center;gap:16px;position:absolute;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));padding:8px 12px;background:#17252be8;border-left:2px solid #c9ae7b;border-radius:3px}
+.qy-chase744 header small,.qy-chase744 header strong{display:block}.qy-chase744 header small{font-size:10px;letter-spacing:1.2px;color:#d0b787}
+.qy-chase744 .b-copy{width:min(560px,calc(100% - 28px));position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:linear-gradient(110deg,#17292dec,#1a2327f5);padding:11px 15px 13px;border:1px solid #8392895c;border-left:2px solid #c7ad79;border-radius:4px;box-sizing:border-box}
+.qy-chase744 .b-title,.qy-chase744 .b-line{margin:0 0 4px}.qy-chase744 .b-title{color:#e9bd73;font-weight:700;font-size:13px}
+.qy-chase744 .b-copy>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.qy-chase744 button {pointer-events:auto;background:#263a42;border:1px solid #86968b;color:#f3efd6;border-radius:5px;min-height:35px;padding:4px 11px;touch-action:none;user-select:none;-webkit-user-select:none;font:inherit;font-size:12px}
+.qy-chase744 .b-main:enabled{background:#d2c39d;color:#202b29;border-color:#e5d6b2}.qy-chase744 button:disabled{opacity:.6}
+.qy-chase744 [hidden]{display:none!important}
+@media(max-width:545px){.qy-chase744{font-size:13px}.qy-chase744 button{min-height:42px}.qy-chase744 header{top:8px;left:8px}.qy-chase744 .b-copy{bottom:max(9px,env(safe-area-inset-bottom));padding:9px 11px}.qy-chase744 .b-line{min-height:2.8em}}

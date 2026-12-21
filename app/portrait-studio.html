@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#141c20">
+  <title>照形 · 青元问道人物影棚</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main class="studio">
+    <header>
+      <div class="brand"><i aria-hidden="true"></i><h1>照形</h1><span>青元问道　/　人物影棚</span></div>
+      <div class="views" role="group" aria-label="镜位">
+        <button data-view="0">正面</button>
+        <button data-view="45">三分之四</button>
+        <button data-view="90">侧面</button>
+      </div>
+      <div class="comparison">
+        <button id="hairless" aria-pressed="false">隐去头发</button>
+        <button id="compare" aria-pressed="false">骨相对照</button>
+      </div>
+    </header>
+    <section class="studio-image" aria-label="三维肖像">
+      <div class="stage">
+        <canvas tabindex="0" aria-label="拖动旋转，滚轮缩放，也可使用方向键与加减键。"></canvas>
+        <div id="primary" class="caption"></div>
+        <div id="secondary" class="caption" hidden>
+          <label>对照 <select aria-label="选择对照预设" name="reference"></select></label>
+        </div>
+        <div id="help">拖动环视　/　滚轮缩放　/　双击复位</div>
+        <p id="notice" role="alert" hidden></p>
+      </div>
+      <footer class="takes" aria-label="表情与动作">
+        <div id="tapes" role="group" aria-label="表情循环"></div>
+        <div class="playback">
+          <button id="play" type="button" aria-label="暂停"></button>
+          <input type="range" name="frame" aria-label="动作帧" min="0" max="329" step="1" value="0">
+          <output id="frame">000 / 329</output>
+        </div>
+      </footer>
+    </section>
+    <aside id="edit" aria-label="人物参数"></aside>
+  </main>
+  <script type="module" src="/src/portrait-studio.ts"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+.qy-sense-readout[hidden],.qy-sense-readout button[hidden]{display:none!important}
+.qy-sense-readout{
+ position:fixed;z-index:7;left:50%;bottom:max(82px,calc(env(safe-area-inset-bottom) + 64px));transform:translateX(-50%);
+ display:flex;gap:14px;align-items:center;padding:9px 12px;
+ width:max-content;max-width:min(92vw,576px);box-sizing:border-box;
+ color:#f5f1de;background:#111e21ed;border:1px solid #d6caa777;border-radius:10px;
+ box-shadow:0 3px 14px #0a0d10a0;font:500 14px/1.4 system-ui,sans-serif;
+ pointer-events:auto;touch-action:manipulation;
+}
+.qy-sense-readout header{display:flex;align-items:baseline;gap:8px}
+.qy-sense-prefix{color:#d6ceb3;font-size:11px;letter-spacing:.15em}
+.qy-sense-stage{color:#f6edce;font-size:15px}
+.qy-sense-detail{display:block;color:#d9eee9}
+.qy-sense-second:not([hidden]){display:block;color:#cfdbb5;font-size:.9em;line-height:1.25}
+.qy-sense-second[hidden]{display:none}
+.qy-sense-info{min-width:0;flex:1}
+.qy-sense-meter{height:2px;transform-origin:left;margin-top:5px;background:#c2e2da}
+.qy-sense-controls{display:flex;gap:6px;flex:none}
+.qy-sense-controls button{border:1px solid #b3cec280;border-radius:6px;background:#294744;color:#f6fff8;padding:4px 8px;min-height:44px;min-width:44px;white-space:nowrap;cursor:pointer;font:600 13px/1 system-ui,sans-serif}
+.qy-sense-controls button:focus-visible{outline:2px solid #ffecad;outline-offset:2px}
+.qy-sense-controls .qy-sense-stop{background:#1b292b}
+.qy-sense-readout[data-phase=verified]{border-color:#e9d9a5}
+@media (pointer:coarse), (max-width:650px){
+ .qy-sense-readout{bottom:auto;top:max(82px,calc(env(safe-area-inset-top) + 72px));max-width:min(95vw,468px);gap:6px;padding:6px 7px;font-size:12px}
+ .qy-sense-stage{font-size:13px}.qy-sense-controls button{font-size:12px;padding:4px 7px}
+}
+@media (max-height:430px) and (pointer:coarse){.qy-sense-readout{top:max(66px,calc(env(safe-area-inset-top) + 61px));max-width:min(54vw,430px)}}
+/* The dedicated readout owns its touch controls. Leave the small map and
+   ordinary movement buttons alone; the generic skill glyph would duplicate K/F. */
+body.qy-mental-sense .ink-interact,body.qy-mental-sense .ink-rune:is([data-rune=K],[data-rune=F]){display:none!important}
+@media (pointer:coarse) and (orientation:portrait){
+ .qy-sense-readout{left:auto;right:max(9px,env(safe-area-inset-right));transform:none;max-width:calc(100vw - 123px)}
+ .qy-sense-controls{gap:4px}
+}
+
+/* Stable touch slots: after K starts a sweep, K is still under the thumb.
+   The retreat slot is on its left and occupies its space even when inactive. */
+.qy-sense-controls{align-self:flex-start;min-height:44px}
+.qy-sense-controls button{display:inline-flex;align-items:center;justify-content:center}
+.qy-sense-controls .qy-sense-button{min-width:62px}
+.qy-sense-readout .qy-sense-controls .qy-sense-stop[hidden]{display:inline-flex!important;visibility:hidden;pointer-events:none}
+@media (pointer:coarse) and (orientation:portrait){
+ .qy-sense-readout{width:min(420px,calc(100vw - 123px))}
+ .qy-sense-controls .qy-sense-button{width:62px}
+}
+@media (max-height:430px) and (pointer:coarse){
+ .qy-sense-readout{width:min(54vw,430px)}
+}
+
+/* Keep a second click on the same K, even when the second line arrives.
+   The ordinary HUD, combined trial and touch slots retain their layouts. */
+@media (min-width:651px) and (pointer:fine){
+ body.qy-mental-sense .qy-sense-readout{width:352px}
+ body.qy-mental-sense .qy-sense-controls{align-self:flex-end}
+}
+
+@media (max-width:340px) and (pointer:coarse) and (orientation:portrait){
+ body.qy-mental-sense .qy-sense-second{letter-spacing:-.04em}
+}

@@ -1,0 +1,89 @@
+/* Organization of the existing rune buttons, not an extra action panel. */
+.qy-combined-nascent .ink-strip.qy-arsenal-rail{display:flex;gap:12px;align-items:end}
+.qy-arsenal-row,.qy-arsenal-group{display:flex;align-items:center;gap:8px}
+.qy-arsenal-group{--band:#90d9ca;position:relative;gap:6px;padding:2px 3px}
+.qy-arsenal-group[data-arsenal-group=ward]{--band:#cbb8e0}
+.qy-arsenal-group[data-arsenal-group=sword]{--band:#efd29a}
+.qy-arsenal-group[data-arsenal-group=move]{--band:#a6cde3}
+.qy-arsenal-group-name{
+ position:absolute;left:4px;bottom:100%;min-width:2.48em;max-width:100%;margin-bottom:1px;padding:0 4px;
+ border-left:1px solid var(--band);color:var(--band);background:linear-gradient(90deg,#091b2ade,#0b1e2e5c 72%,transparent);
+ white-space:nowrap;font:600 10px/1.7 system-ui,sans-serif;letter-spacing:.16em
+}
+.qy-arsenal-residue{
+ position:absolute;top:calc(var(--sy) + var(--d) + 4.93rem);left:var(--sx);display:flex;align-items:center;gap:6px;
+ pointer-events:none;max-width:calc(100vw - 2*var(--sx));padding:3px 8px;border-left:1px solid #a6d9c5;
+ color:#d5efe3;background:linear-gradient(90deg,#0b2132dd,#142b3ab8 80%,transparent);
+ font:500 11px/1.55 system-ui,sans-serif;white-space:nowrap
+}
+.ink-hud.qy-arsenal-vitals-left .ink-body{left:var(--sx);transform:none}
+.ink-hud.qy-arsenal-vitals-up .ink-body{translate:0 calc(-1 * var(--qy-vital-lift,0px))}
+.qy-arsenal-bearing{flex:none;width:8px;height:10px;background:#d7f7e9;clip-path:polygon(50% 0%,100% 100%,50% 73%,0% 100%)}
+/* The spell-strip baseline and the thumb controls share one reference, even
+   on a portrait tablet that still has room for a single row of spells. */
+.qy-combined-nascent .ink-hud{--qy-strip-y:calc(var(--sy) + 1.5em)}
+@media(max-width:610px) and (min-height:460px),(max-aspect-ratio:3/4){
+ .qy-combined-nascent .ink-hud{--qy-strip-y:calc(var(--sy) + 5.3em)}
+}
+.qy-combined-nascent .ink-strip.qy-arsenal-rail{bottom:var(--qy-strip-y)}
+@media(pointer:coarse){
+ .qy-combined-nascent .ink-hud .ink-small{bottom:calc(var(--qy-strip-y) + max(44px,var(--r)) + 30px)}
+}
+@media(max-width:665px),(max-width:758px) and (max-aspect-ratio:3/4){
+ .qy-combined-nascent .ink-strip.qy-arsenal-rail{--r:44px;right:max(11px,var(--sx));display:grid;grid-template-columns:max-content;grid-auto-rows:auto;
+ row-gap:41px;justify-items:end}
+ .qy-arsenal-row{gap:6px;justify-content:end}
+ .qy-arsenal-group{gap:4px;padding:1px 2px}
+ .qy-arsenal-group .ink-rune small{letter-spacing:0;font-size:10.5px}
+ .qy-combined-nascent .ink-hud .ink-small{bottom:calc(var(--qy-strip-y) + 159px)}
+ .qy-combined-nascent .ink-hud .ink-interact:disabled{bottom:calc(var(--qy-strip-y) + 213px);left:47%;max-width:91vw}
+}
+@media(max-width:665px) and (max-height:459px) and (pointer:coarse){
+ .qy-combined-nascent .ink-hud .ink-interact:disabled{left:39%;max-width:65vw}
+}
+
+/* The shared Q/T reserve sits in the existing label lane. Keep its footprint
+   fixed when cooldowns, empty stock and recharge seconds replace each other. */
+.qy-arsenal-group[data-arsenal-group=sword] .qy-arsenal-group-name{
+ display:flex;gap:6px;align-items:center;right:3px;letter-spacing:.08em;
+ background:linear-gradient(90deg,#091b2aea,#0c2030cd 86%,#0c2030a6)
+}
+.qy-arsenal-thunder{
+ display:flex;align-items:center;flex:1;min-width:0;gap:5px;color:#ffe4aa;
+ letter-spacing:0;font-variant-numeric:tabular-nums;font-size:11px;line-height:17px;pointer-events:none
+}
+.qy-thunder-cells{display:flex;flex:1;min-width:0;gap:2px;height:5px}
+.qy-thunder-cells i{flex:1;background:#8295a57d;transform:skew(-15deg)}
+.qy-thunder-cells .ready{background:currentColor}
+.qy-thunder-rest{min-width:4em;text-align:right;color:#dff4ee}
+.qy-arsenal-thunder.qy-thunder-low{color:#ffad79}
+
+/* A read-only F/V tally and a Z response can coexist. Do not inherit
+   both landscape right:54% and the rail's left:39% on short phones. */
+@media(max-width:665px) and (max-aspect-ratio:1/1){
+ .qy-combined-nascent .ink-hud .ink-interact:disabled{
+  top:auto;right:auto;left:50%;width:max-content;max-width:calc(100vw - 2 * var(--sx));
+  transform:translateX(-50%);letter-spacing:.03em
+ }
+}
+@media(max-width:665px) and (max-height:670px) and (max-aspect-ratio:1/1){
+ .qy-combined-nascent .ink-hud .ink-interact:disabled{font-size:12px}
+ .qy-combined-nascent .ink-hud:has(.ink-interact:disabled:not([hidden])) .ink-ward-contact{top:29%}
+ .qy-combined-nascent .ink-hud:has(.ink-interact:disabled:not([hidden])) .ink-note{top:106px}
+}
+/* The right-hand touch rail is two groups of four and two 44px buttons. */
+@media(max-width:665px) and (min-aspect-ratio:1/1){
+ .qy-combined-nascent .ink-hud .ink-interact:disabled{
+  top:auto;bottom:calc(var(--sy) + 60px);left:var(--sx);right:auto;transform:none;
+  width:max-content;max-width:max(208px,calc(100vw - 2 * var(--sx) - 296px));font-size:12px;letter-spacing:.02em
+ }
+}
+@media(max-width:665px){
+ .qy-combined-nascent .ink-hud .ink-interact:disabled{white-space:normal}
+ .qy-combined-nascent .ink-hud .ink-interact:disabled span{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+}
+@media(max-width:665px) and (max-height:520px) and (max-aspect-ratio:1/1){
+ .qy-combined-nascent .ink-hud:has(.ink-interact:disabled:not([hidden])) .ink-note{top:101px;font-size:11px;padding:.18em .5em;letter-spacing:.03em}
+ .qy-combined-nascent .ink-hud:has(.ink-interact:disabled:not([hidden])) .ink-ward-contact{top:25.5%;font-size:11px;padding:.12em .6em}
+ .qy-combined-nascent .ink-hud .ink-interact:disabled{font-size:11px;padding-top:.2em!important;padding-bottom:.2em!important}
+}

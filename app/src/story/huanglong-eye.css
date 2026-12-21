@@ -1,0 +1,12 @@
+.qy-summit .hs-eye {
+ position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+ background:radial-gradient(ellipse 66vmin 50vmin at var(--hs-eye-x) var(--hs-eye-y),
+   transparent 16%,#66daf516 29%,#1278bc37 63%,#07254f68 110%,#04173176 165%);
+}
+.qy-summit .hs-eye[hidden]{display:none}
+.qy-summit .hs-eye svg {
+ display:block;position:absolute;top:var(--hs-eye-y);left:var(--hs-eye-x);
+ width:min(88vw,83vmin,810px);transform:translate(-50%,-50%);
+ filter:drop-shadow(0 0 5px #55c4fc90);
+}
+.qy-summit .hs-eye g{transform-origin:50% 50%;transform-box:view-box}

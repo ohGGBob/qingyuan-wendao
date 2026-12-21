@@ -1,0 +1,148 @@
+/* Separate UI layer: world geometry is still rendered by the actual game camera pipeline. */
+.qy-survey[hidden],.qy-survey-launch[hidden],.qy-survey-entry[hidden],.qy-survey [hidden]{display:none!important}
+.qy-survey-open :is(.ink-hud,.qy-sense-readout,.qy-lab-trigger,.qy-touch-steer){visibility:hidden!important}
+.qy-survey-entry,.qy-survey-control,.qy-survey-pressure{
+  font:inherit;font-size:13px;letter-spacing:.045em;color:#e9f6ef;
+  background:linear-gradient(#18363b,#0a1d27);border:1px solid #60948b;border-radius:5px;
+  padding:8px 12px;cursor:pointer;min-height:38px;box-sizing:border-box;
+}
+.qy-survey-launch{display:flex;gap:6px;position:fixed;z-index:33;top:max(15px,env(safe-area-inset-top));right:max(104px,12vw)}
+.qy-survey-launch button{box-shadow:0 3px 12px #050a0eca}
+.qy-survey-control:hover,.qy-survey-entry:hover,.qy-survey-pressure:not(:disabled):hover{border-color:#e5c18b;color:#fff2cb}
+.qy-survey :is(button):focus-visible,.qy-survey-entry:focus-visible{outline:2px solid #fff0be;outline-offset:2px}
+.qy-survey{
+ position:fixed;inset:0;z-index:64;color:#eaf6ee;font:13px/1.42 system-ui,sans-serif;touch-action:none;
+ user-select:none;cursor:grab;overscroll-behavior:none;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 42%,transparent 20%,#043e4947 64%,#051522cc 100%),linear-gradient(#06212e8a,transparent 26%,transparent 73%,#061722a3)
+}
+.qy-survey:active{cursor:grabbing}
+.qy-survey.qy-survey-turn{cursor:crosshair}
+.qy-survey-top{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;align-items:start;justify-content:space-between;gap:10px;pointer-events:none}
+.qy-survey-heading{display:grid;gap:3px;border-left:2px solid #aadfcc;background:#071a28cf;padding:8px 12px 9px;box-shadow:0 0 30px #071a286e}
+.qy-survey-title{font:600 20px/1.25 "Songti SC",SimSun,serif;letter-spacing:.14em;color:#f0f5db}
+.qy-survey-coordinates{font-size:12px;color:#b6d6d0;font-variant-numeric:tabular-nums}
+.qy-survey-help{font-size:11px;color:#c4d8d4}
+.qy-survey-touch{display:none}
+.qy-survey-base{position:absolute;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:max(13px,env(safe-area-inset-bottom));display:flex;align-items:end;justify-content:space-between;gap:12px;pointer-events:none}
+.qy-survey-read{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#091d29e8;border:1px solid #396166;border-radius:5px;padding:8px 12px;max-width:410px}
+.qy-survey-target{font-size:15px;color:#eaf1da;letter-spacing:.06em}
+.qy-survey-pressure{margin-left:auto;border-color:#b59f69;color:#f6e1ab;background:linear-gradient(#4b412f,#1c2430)}
+.qy-survey-pressure:disabled,.qy-survey-control:disabled{opacity:.44;cursor:default}
+.qy-survey-status{font-size:12px;color:#c9e1d9;width:100%;margin:0;min-height:1.42em}
+.qy-survey-tools{display:flex;flex-wrap:wrap;justify-content:end;gap:6px}
+.qy-survey-top>button,.qy-survey-tools button,.qy-survey-read button{pointer-events:auto}
+.qy-survey-control[aria-pressed=true]{border-color:#efdba5;color:#fff0c7;background:#42545b}
+.qy-survey-marks{position:absolute;inset:0;pointer-events:none}
+.qy-survey-signal{position:absolute;top:0;left:0;margin:0;border:0;background:none;color:#d5ffec;cursor:pointer;display:grid;place-items:center;width:46px;height:46px;border-radius:45%;pointer-events:auto}
+.qy-survey-spirit{pointer-events:none;width:23px;height:23px;border:1px solid #b2ffed;border-radius:50%;box-shadow:0 0 11px #27ffe2ab,inset 0 0 12px #13c5ac;background:#101d2eb4;display:grid;place-items:center}
+.qy-survey-spirit svg{display:block;fill:#cafff4;width:16px;filter:drop-shadow(0 0 3px #74ffe5);transition:transform .23s ease-out}
+.qy-survey-signal[data-reaction="伏地"] .qy-survey-spirit svg{transform:translateY(3px) scaleY(.61) rotate(-38deg)}
+.qy-survey-signal[data-reaction="退步"] .qy-survey-spirit svg{transform:translateX(2px) rotate(14deg)}
+.qy-survey-signal[data-kind=open] .qy-survey-spirit:before{content:none}
+.qy-survey-signal:not([data-kind=open]) .qy-survey-spirit svg{display:none}
+.qy-survey-spirit:before{content:"";width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:#bdfff3;box-shadow:0 0 10px #b6fff5}
+.qy-survey-signal-name{display:none;color:inherit;pointer-events:none;font:11px system-ui,sans-serif;letter-spacing:.07em;position:absolute;padding:2px 5px;border-radius:3px;top:38px;white-space:nowrap;background:#061825db}
+.qy-survey-signal[aria-pressed=true],.qy-survey-signal:hover{z-index:2}
+.qy-survey-signal[aria-pressed=true] .qy-survey-spirit,.qy-survey-signal:focus-visible .qy-survey-spirit{border-color:#fff0b2;box-shadow:0 0 13px #ffce55,inset 0 0 9px #a78b44}
+.qy-survey-signal:is(:hover,:focus-visible,[aria-pressed=true],[data-kind=self],[data-kind=ward]) .qy-survey-signal-name{display:inline-block}
+.qy-survey-signal[data-kind=ward] .qy-survey-spirit{border:1px dashed #e1c8ff;background:#282436bd;box-shadow:0 0 8px #a888e8}
+.qy-survey-signal[data-kind=ward] .qy-survey-spirit:before{background:#dfb5f8;height:3px;width:10px;transform:rotate(-36deg)}
+.qy-survey-signal[data-kind=self] .qy-survey-spirit{box-shadow:0 0 8px #ffd08b6b;border-color:#ffe3b7}
+.qy-survey-signal[data-kind=self] .qy-survey-spirit:before{background:#ffddb5;box-shadow:none}
+.qy-survey-cast .qy-survey-signal[aria-pressed=true] .qy-survey-spirit{animation:qy-sense-press .7s ease-out 1}
+@keyframes qy-sense-press{0%{outline:2px solid #ffe8ab;outline-offset:1px}100%{outline:1px solid #ffe8ab00;outline-offset:23px}}
+.qy-survey-reticle{position:absolute;left:50%;top:50%;width:104px;height:104px;transform:translate(-50%,-50%);border:1px solid #abe8db45;border-radius:50%;pointer-events:none}
+.qy-survey-reticle:after{content:"＋";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d9fae0af}
+.qy-survey-meter{position:absolute;inset:6px;display:grid;justify-content:center}
+.qy-survey-meter:before{content:"";width:4px;height:8px;background:#f9dfaa80;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.qy-survey[data-edge=true] .qy-survey-coordinates{color:#f0d798}
+@media (pointer:coarse){
+ .qy-survey-control,.qy-survey-pressure{min-height:44px}
+ .qy-survey-mouse{display:none}.qy-survey-touch{display:inline}
+}
+@media (max-width:650px){
+ .qy-survey-launch{top:max(63px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+ .qy-survey-top{left:9px;right:9px;top:max(10px,env(safe-area-inset-top))}
+ .qy-survey-heading{padding:7px 9px}.qy-survey-title{font-size:16px}.qy-survey-coordinates{font-size:10px}
+ .qy-survey-base{left:9px;right:9px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;gap:7px}
+ .qy-survey-tools{justify-content:center}
+ .qy-survey-tools button{padding-inline:9px}
+ .qy-survey-read{max-width:none;padding:5px 8px}
+}
+@media (prefers-reduced-motion:reduce){.qy-survey-cast .qy-survey-signal[aria-pressed=true] .qy-survey-spirit{animation:none}}
+/* Crowded positions stay tied to their projected anchors. Only assay
+   handles move; leaders and markers never become extra touch targets. */
+.qy-survey-signal{padding:0;isolation:isolate}
+.qy-survey-leader{position:absolute;z-index:-1;inset:50% auto auto 50%;height:1px;pointer-events:none;transform-origin:left center;background:linear-gradient(to right,#83cdbb00 4px,#8de9d4c9 17px,#bbffeca0);box-shadow:0 1px 1px #0521278e}
+.qy-survey-leader::after{content:'';position:absolute;right:-1px;top:-1px;width:3px;height:3px;border-radius:50%;background:#d0ffec;box-shadow:0 0 3px #081826}
+.qy-survey-signal[aria-pressed=true] .qy-survey-leader{background:#fae697}
+.qy-survey-signal[aria-pressed=true] .qy-survey-leader::after{background:#fff0bd;width:6px;height:6px;top:-2.5px}
+.qy-survey-signal[data-count]::after{
+  content:attr(data-count);position:absolute;top:3px;right:1px;padding:0 2px;line-height:16px;min-width:13px;
+  font-weight:650;font-size:11px;font-variant-numeric:tabular-nums;background:#0b2932;color:#d7fff2;border-radius:10px;
+  border:1px solid #8fdac5;pointer-events:none
+}
+.qy-survey-signal[aria-pressed=true][data-count]::after{color:#ffefc9;border-color:#ecd898}
+.qy-survey-signal[data-reaction]:not([data-reaction=""]) .qy-survey-spirit{background:#3e3321;border-color:#f4ce81;box-shadow:0 0 14px #f3bd62cf}
+.qy-survey-read{flex:1 1 auto;font-variant-numeric:tabular-nums}
+.qy-survey-tools{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:5px;flex-shrink:0}
+.qy-survey-tools button{min-width:44px;min-height:44px;padding-inline:9px;white-space:nowrap}
+.qy-survey-tools button[data-survey=next]:not(:disabled){color:#cef9e8;border-color:#8fd6bf}
+.qy-survey-tools button[data-survey=rotate][aria-pressed=true]{color:#fce9b6;background:#475b60;border-color:#d8bd85}
+@media (max-width:780px) {
+ .qy-survey-base{left:9px;right:9px;display:grid;gap:6px;justify-content:stretch}
+ .qy-survey-tools{gap:4px}
+ .qy-survey-tools button{padding-inline:2px}
+ .qy-survey-read{max-width:none;padding:5px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 5px}
+ .qy-survey-status{grid-column:1/-1;font-size:11px}
+ .qy-survey-target{font-size:13px;letter-spacing:.02em}
+ .qy-survey-pressure{font-size:12px;padding-inline:8px}
+}
+@media (max-width:349px){.qy-survey-tools{grid-template-columns:repeat(4,1fr)}}
+@media (max-height:465px){
+ .qy-survey-top{top:max(5px,env(safe-area-inset-top));left:9px;right:9px}
+ .qy-survey-base{bottom:max(5px,env(safe-area-inset-bottom));left:9px;right:9px}
+ .qy-survey-heading{padding:3px 7px}
+ .qy-survey-title{font-size:14px}
+ .qy-survey-help{display:none}
+ .qy-survey-read{padding:3px 7px;gap:3px}
+ .qy-survey-coordinates,.qy-survey-status{font-size:10px}
+ .qy-survey-target{font-size:12px}
+}
+.qy-survey-pressure[data-held]:disabled{position:relative;overflow:hidden;opacity:1;color:#ffeab8;background:#233034}
+.qy-survey-pressure[data-held]::after{content:'';position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#957e4c,#ffec9e);transform:scaleX(var(--qy-hold));transform-origin:left}
+.qy-survey-signal-name{left:50%;transform:translateX(-50%)}
+.qy-survey-signal:is([data-site=above],[data-site=below]) .qy-survey-signal-name{
+ display:inline-block;padding:3px 7px;letter-spacing:0;color:#d7faf0;
+ background:#08242df2;border:1px solid #78c6b3b3;line-height:16px;
+ font-variant-numeric:tabular-nums
+}
+.qy-survey-signal[data-site=above] .qy-survey-signal-name{top:auto;bottom:38px}
+.qy-survey-signal[aria-pressed=true] .qy-survey-signal-name{color:#ffedb1;border-color:#dfc984}
+
+/* A duplicate name bar must not cover a close witness's movement. The
+   selected subject remains named in the bottom readout and aria-label. */
+.qy-survey-closeup .qy-survey-signal[data-kind=open] .qy-survey-signal-name{display:none}
+.qy-survey-closeup .qy-survey-reticle:after{opacity:.19}
+
+/* Keep the hands at the sides in shallow landscape.  Seven 44 px
+   controls fit horizontally, with the pressure key still on the right. */
+@media (min-width:540px) and (max-width:780px) and (max-height:465px){
+ .qy-survey-base{grid-template-columns:minmax(332px,58%) minmax(0,1fr)}
+ .qy-survey-tools{grid-column:1;grid-row:1}
+ .qy-survey-read{grid-column:2;grid-row:1;padding:3px 5px;min-width:0}
+ .qy-survey-target{min-width:0;line-height:1.25}
+ .qy-survey-pressure{min-width:7.5em;min-height:44px;padding-inline:6px;white-space:nowrap}
+ .qy-survey-top>button{min-height:44px}
+}
+
+/* The live mark alone acknowledges resistance. Never add a world outline
+   or an active-pressure meter for a failed command. */
+.qy-survey-pressure[data-held=resisted]:disabled{color:#dfedff;background:#1c334a;border-color:#94b6d2}
+.qy-survey-pressure[data-held=resisted]::after{content:none}
+.qy-survey-signal[data-reaction="抗住"] .qy-survey-spirit{position:relative;border-color:#a5d4ff;background:#193049;box-shadow:0 0 8px #5783b8}
+.qy-survey-signal[data-reaction="抗住"] .qy-survey-spirit svg{visibility:hidden}
+.qy-survey-signal[data-reaction="抗住"] .qy-survey-spirit::after{
+ content:"";position:absolute;inset:3px 4px;background:#ebf6ff;
+ clip-path:polygon(50% 0,100% 16%,91% 67%,50% 100%,9% 67%,0 16%,50% 0,50% 14%,15% 26%,24% 60%,50% 82%,76% 60%,85% 26%,50% 14%)
+}
